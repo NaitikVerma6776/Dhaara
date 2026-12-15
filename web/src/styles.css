@@ -1,0 +1,551 @@
+:root {
+  color: #1b2421;
+  background: #e7e1d6;
+  font-family: "Segoe UI", "Avenir Next", "Trebuchet MS", sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app {
+  min-height: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  padding: 0.75rem 1.25rem 0.65rem;
+  background: #f7f4ee;
+  border-bottom: 1px solid #cfc6b8;
+}
+
+.intro {
+  margin: 0.35rem 0 0;
+  max-width: 46rem;
+  color: #24312c;
+  font-size: 0.98rem;
+}
+
+.eyebrow {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: #5c6b64;
+}
+
+h1 {
+  margin: 0;
+  font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+
+.notice {
+  margin: 0;
+  padding: 0.65rem 1.25rem;
+  background: #24312c;
+  color: #f3f0e8;
+  font-size: 0.92rem;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+.map-frame {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  background: #d5ddd8;
+}
+
+.map-prompt {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 1.7rem;
+  z-index: 500;
+  max-width: min(26rem, calc(100% - 1.5rem));
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  background: rgba(247, 244, 238, 0.94);
+  color: #1b2421;
+  font-size: 0.86rem;
+  pointer-events: none;
+  border: 1px solid #cfc6b8;
+}
+
+.study-map {
+  height: 100%;
+  width: 100%;
+  background: #d5ddd8;
+}
+
+.side {
+  overflow: auto;
+  min-height: 0;
+  padding: 1rem 1.1rem 1.4rem;
+  background: #f7f4ee;
+  border-left: 1px solid #cfc6b8;
+}
+
+h2 {
+  margin: 0 0 0.45rem;
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.instructions p,
+.limitations li,
+.path-note,
+.empty-result,
+.result-message,
+.profile-key,
+.mask-status {
+  margin: 0.35rem 0 0;
+  color: #3e4a45;
+  font-size: 0.92rem;
+}
+
+.legend,
+.instructions,
+.result,
+.facilities,
+.limitations {
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid #e0d8cc;
+}
+
+.legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.legend li,
+.mask-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.legend-label {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5c6b64;
+}
+
+.mask-toggle {
+  cursor: pointer;
+}
+
+.swatch {
+  width: 1.35rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 99px;
+}
+
+.swatch-window {
+  background: transparent;
+  border: 1.5px dashed #24312c;
+  height: 0.7rem;
+}
+
+.swatch-small {
+  background: #4f7f90;
+}
+
+.swatch-large {
+  background: #14343f;
+  height: 0.7rem;
+}
+
+.swatch-start,
+.swatch-end,
+.swatch-modified,
+.swatch-mask {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid #1b2421;
+}
+
+.swatch-start {
+  background: #f7f4ee;
+}
+
+.swatch-end {
+  background: #1f4e5f;
+}
+
+.swatch-modified,
+.swatch-mask {
+  background: #e8a317;
+  border-color: #7a4304;
+}
+
+.swatch-chain {
+  height: 0;
+  border-top: 2px dashed #5c4d86;
+  background: transparent;
+  border-radius: 0;
+}
+
+.swatch-meeting {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #f7f4ee;
+  border: 2px solid #5c4d86;
+  box-shadow: inset 0 0 0 2px #f7f4ee;
+}
+
+.swatch-solid,
+.swatch-outline {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.swatch-solid {
+  background: #14343f;
+}
+
+.swatch-outline {
+  background: #f7f4ee;
+  border: 1.5px solid #14343f;
+}
+
+.swatch-waterway {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 10px solid #1a4f8b;
+  border-radius: 0;
+  background: transparent;
+}
+
+.swatch-waterway-line {
+  height: 0;
+  border-top: 2px dashed #1a4f8b;
+  background: transparent;
+  border-radius: 0;
+}
+
+.glyph {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.legend-note,
+.facility-notice {
+  color: #3e4a45;
+  font-size: 0.86rem;
+}
+
+li.legend-note {
+  display: block;
+}
+
+.legend li .legend-note {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0;
+}
+
+.facility-notice {
+  margin: 0.35rem 0 0;
+  padding: 0.45rem 0.55rem;
+  background: #efe8d8;
+  border-left: 3px solid #24312c;
+}
+
+.facilities h3 {
+  margin: 0.85rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+}
+
+.facility-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.facility-list button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 3px solid #cfc6b8;
+  padding: 0.35rem 0.45rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.facility-list button.is-connected {
+  border-left-color: #1f4e5f;
+  background: #eef3f1;
+}
+
+.facility-list button.is-inspected {
+  border-color: #1b2421;
+}
+
+.facility-name {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.facility-meta {
+  display: block;
+  color: #5c6b64;
+  font-size: 0.78rem;
+}
+
+.facility-detail {
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e0d8cc;
+}
+
+.facility-detail dl {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.facility-detail dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5c6b64;
+}
+
+.facility-detail dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+}
+
+.leaflet-div-icon.facility-marker,
+.leaflet-div-icon.meeting-marker {
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.meeting-glyph {
+  display: block;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid #5c4d86;
+  background: #f7f4ee;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(247, 244, 238, 0.9);
+}
+
+.leaflet-div-icon.waterway-marker {
+  background: transparent;
+  border: 0;
+}
+
+.waterway-pin {
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 1px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 12px solid #1a4f8b;
+  filter: drop-shadow(0 0 0.5px #f7f4ee) drop-shadow(0 0 0.5px #f7f4ee);
+}
+
+.waterway-detail {
+  margin-top: 0.8rem;
+}
+
+.waterway-detail dl {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.waterway-detail dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5c6b64;
+}
+
+.waterway-detail dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+}
+
+.facility-chain {
+  pointer-events: stroke;
+}
+
+.result dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 0.8rem;
+  margin: 0;
+}
+
+.result dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5c6b64;
+}
+
+.result dd {
+  margin: 0.1rem 0 0;
+  font-variant-numeric: tabular-nums;
+  font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  font-size: 0.98rem;
+}
+
+.path-ends {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.86rem;
+  color: #3e4a45;
+}
+
+.profile {
+  margin: 0.9rem 0 0;
+}
+
+.profile svg {
+  width: 100%;
+  height: auto;
+  background: #fbfaf6;
+  border: 1px solid #e0d8cc;
+}
+
+.axis {
+  stroke: #8d8376;
+  stroke-width: 1;
+}
+
+.tick {
+  fill: #5c6b64;
+  font-size: 10px;
+}
+
+.profile-line {
+  fill: none;
+  stroke: #1f4e5f;
+  stroke-width: 2;
+}
+
+.profile-modified {
+  fill: #e8a317;
+  stroke: #7a4304;
+  stroke-width: 0.6;
+}
+
+.limitations ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.unavailable {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: #f7f4ee;
+}
+
+.colophon {
+  padding: 0.55rem 1.25rem 0.7rem;
+  background: #f7f4ee;
+  border-top: 1px solid #cfc6b8;
+  color: #5c6b64;
+  font-size: 0.75rem;
+}
+
+.colophon p {
+  margin: 0.15rem 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+@media (max-width: 900px) {
+  .app {
+    height: auto;
+    overflow: visible;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .map-frame {
+    min-height: 62vh;
+    height: 62vh;
+  }
+
+  .side {
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid #cfc6b8;
+  }
+}
