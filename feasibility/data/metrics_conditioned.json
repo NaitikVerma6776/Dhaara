@@ -1,0 +1,168 @@
+{
+  "method": "D8 steepest descent on a priority-flood conditioned surface. Epsilon = 1 mm.",
+  "cells_raised": 45553,
+  "fraction_raised": 0.04724346568929433,
+  "lift_m": {
+    "median_of_raised": 1.4628574218747872,
+    "p95_of_raised": 18.09151708984319,
+    "max": 62.42867773437479
+  },
+  "max_upstream_area_km2": 301.7303285031487,
+  "channel_agreement": {
+    "ge_1km2": {
+      "n": 5937,
+      "median_m": 753.3361138243984,
+      "p90_m": 3271.54046830623,
+      "within_30m": 0.1867946774465218,
+      "within_60m": 0.2678120262758969,
+      "within_90m": 0.292066700353714,
+      "within_150m": 0.31867946774465217,
+      "within_300m": 0.3638201111672562,
+      "threshold_km2": 1,
+      "cells_before_subsample": 17811
+    },
+    "ge_5km2": {
+      "n": 3468,
+      "median_m": 51.53985787948553,
+      "p90_m": 3093.9196051843974,
+      "within_30m": 0.370242214532872,
+      "within_60m": 0.527681660899654,
+      "within_90m": 0.5689158016147635,
+      "within_150m": 0.5977508650519031,
+      "within_300m": 0.6337946943483276,
+      "threshold_km2": 5,
+      "cells_before_subsample": 6935
+    },
+    "ge_20km2": {
+      "n": 3546,
+      "median_m": 31.393719879515928,
+      "p90_m": 1827.4216796519054,
+      "within_30m": 0.48279751833051326,
+      "within_60m": 0.7081218274111675,
+      "within_90m": 0.7727016356457981,
+      "within_150m": 0.8217710095882684,
+      "within_300m": 0.862380146644106,
+      "threshold_km2": 20,
+      "cells_before_subsample": 3546
+    },
+    "ge_50km2": {
+      "n": 1890,
+      "median_m": 28.913042996482424,
+      "p90_m": 123.18690745869999,
+      "within_30m": 0.5137566137566137,
+      "within_60m": 0.7687830687830688,
+      "within_90m": 0.8539682539682539,
+      "within_150m": 0.9238095238095239,
+      "within_300m": 0.9925925925925926,
+      "threshold_km2": 50,
+      "cells_before_subsample": 1890
+    }
+  },
+  "hillslope": {
+    "n": 16,
+    "median_downstream_half_distance_m": 26.69198813051656,
+    "best_m": 14.866158512641745,
+    "worst_m": 78.39784883157134,
+    "median_steps": 296.5,
+    "median_valley_fraction": 0.8198346386783778,
+    "max_single_uphill_step_m": 15.50054931640625,
+    "longest": {
+      "steps": 1453,
+      "start_elev_m": 965.8552856445312,
+      "end_elev_m": 451.5,
+      "max_uphill_step_on_original_dem_m": 14.9996337890625,
+      "uphill_steps_over_2m": 99,
+      "downstream_half_median_m": 37.9346985498256,
+      "valley_both_banks_higher": 0.8024948024948025,
+      "start_lon": 76.6048611111111,
+      "start_lat": 31.698194444444443
+    },
+    "median_case": {
+      "steps": 194,
+      "start_elev_m": 605.1448364257812,
+      "end_elev_m": 451.5,
+      "max_uphill_step_on_original_dem_m": 1.362060546875,
+      "uphill_steps_over_2m": 0,
+      "downstream_half_median_m": 28.6127314258066,
+      "valley_both_banks_higher": 0.5108695652173914,
+      "start_lon": 76.38986111111112,
+      "start_lat": 31.759027777777778
+    }
+  },
+  "ridge_pair": {
+    "start_separation_m": 708.4070400205597,
+    "outlet_separation_m": 36761.015920228834,
+    "intervening_elev_m": 1003.813720703125,
+    "start_a_elev_m": 973.658935546875,
+    "start_b_elev_m": 969.4284057617188,
+    "start_a": [
+      76.64263888888888,
+      31.663194444444443
+    ],
+    "start_b": [
+      76.64263888888888,
+      31.656805555555554
+    ]
+  },
+  "missing_block": {
+    "label": "12 by 12 cells of the conditioned surface set to missing on a copy",
+    "original_steps": 1453,
+    "steps_after_hole": 721,
+    "stopped_short": true
+  },
+  "awah_devi_dem_m": {
+    "lon": 76.6742062,
+    "lat": 31.7120137,
+    "dem_m": 1229.5848388671875
+  },
+  "eight_slopes_at_longest_start": [
+    {
+      "dr": -1,
+      "dc": -1,
+      "slope": 0.088004,
+      "original_drop_m": 3.567
+    },
+    {
+      "dr": -1,
+      "dc": 0,
+      "slope": -0.07059,
+      "original_drop_m": -2.174
+    },
+    {
+      "dr": -1,
+      "dc": 1,
+      "slope": 0.027934,
+      "original_drop_m": 1.132
+    },
+    {
+      "dr": 0,
+      "dc": -1,
+      "slope": 0.050729,
+      "original_drop_m": 1.336
+    },
+    {
+      "dr": 0,
+      "dc": 1,
+      "slope": 0.116571,
+      "original_drop_m": 3.071
+    },
+    {
+      "dr": 1,
+      "dc": -1,
+      "slope": 0.235342,
+      "original_drop_m": 9.538
+    },
+    {
+      "dr": 1,
+      "dc": 0,
+      "slope": 0.356622,
+      "original_drop_m": 10.984
+    },
+    {
+      "dr": 1,
+      "dc": 1,
+      "slope": 0.181865,
+      "original_drop_m": 7.371
+    }
+  ]
+}

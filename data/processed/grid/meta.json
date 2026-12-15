@@ -1,0 +1,54 @@
+{
+  "method": "D8 steepest descent on a priority-flood conditioned surface. Epsilon = 1 mm.",
+  "shape": [
+    813,
+    1186
+  ],
+  "bounds": {
+    "south": 31.56138888888889,
+    "north": 31.78666666666667,
+    "west": 76.35638888888887,
+    "east": 76.68527777777778
+  },
+  "origin_lon": 76.0,
+  "origin_lat": 32.0,
+  "row0": 767,
+  "col0": 1282,
+  "full_tile_shape": [
+    3600,
+    3600
+  ],
+  "pixel_deg": 0.0002777777777777778,
+  "latitude_for_metres": 31.67402777777778,
+  "cell_height_m": 30.800306087850423,
+  "cell_width_m": 26.340554277449503,
+  "cell_area_m2": 811.2971342690824,
+  "epsilon_m": 0.001,
+  "cells_raised": 45553,
+  "fraction_raised": 0.04724346568929433,
+  "lift_m": {
+    "median_of_raised": 1.4628574218747872,
+    "p95_of_raised": 18.09151708984319,
+    "max": 62.42867773437479
+  },
+  "max_upstream_area_km2": 301.7303285031487,
+  "hamirpur": {
+    "lon": 76.5254488,
+    "lat": 31.6848695,
+    "row": 367,
+    "col": 609,
+    "elevation_m": 765.8541870117188
+  },
+  "known_trace": {
+    "lon": 76.6048611111111,
+    "lat": 31.698194444444443,
+    "cells": 1453,
+    "start_elevation_m": 965.8552856445312,
+    "end_elevation_m": 451.5
+  },
+  "acceptance_passed": true,
+  "dem": "feasibility/data/copernicus_glo30_N31_E076.tif",
+  "citation": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "flow_dir_encoding": "int8 index into the eight neighbours; -1 means no downhill neighbour",
+  "filled_mask": "uint8, 255 where conditioning raised the cell, 0 elsewhere"
+}
