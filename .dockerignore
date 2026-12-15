@@ -1,0 +1,11 @@
+.git
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+web/node_modules
+web/dist
+feasibility/data/*.tif
+feasibility/data/*.tiff
+GENHACKS_PROJECT_SELECTION.md

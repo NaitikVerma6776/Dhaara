@@ -10,6 +10,7 @@ The process loads the NumPy grids at startup. A request does not recompute them.
 from __future__ import annotations
 
 import math
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -17,11 +18,14 @@ from typing import Annotated, Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, BeforeValidator, ConfigDict, model_validator
 
 from server.grid_store import DEFAULT_GRID_DIR, GridStore
 from hydrology.facilities import FACILITY_NOTICE
 from server.service import study_document, trace_selection
+
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 
 
 def _number(value: Any) -> float:
@@ -46,6 +50,33 @@ class TraceRequest(BaseModel):
         return self
 
 
+def _missing_loaded_data(grids: GridStore) -> list[str]:
+    """Reasons the processed grids or the OpenStreetMap extract are not usable."""
+    missing: list[str] = []
+    if not grids.ready or grids.elevation is None:
+        missing.append(grids.detail or "grid_not_loaded")
+    if grids.facility_catalog is None:
+        missing.append(grids.facility_detail or "facilities_not_loaded")
+    if grids.waterways is None:
+        missing.append(grids.waterway_detail or "waterways_not_loaded")
+    return missing
+
+
+def _mount_frontend(app: FastAPI) -> None:
+    """Serve the built React app on the same origin as the API.
+
+    Routes registered above this mount keep priority. A checkout without
+    ``web/dist`` still runs the API. The container sets
+    ``DOWNSTREAM_REQUIRE_FRONTEND`` so a missing build stops startup.
+    """
+    index = FRONTEND_DIST / "index.html"
+    if index.is_file():
+        app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
+        return
+    if os.environ.get("DOWNSTREAM_REQUIRE_FRONTEND") == "1":
+        raise RuntimeError(f"frontend build is missing: {index}")
+
+
 def create_app(grid_dir: Path | None = None, store: GridStore | None = None) -> FastAPI:
     """Build the API. Pass a store to reuse arrays already in memory, as tests do."""
 
@@ -58,6 +89,10 @@ def create_app(grid_dir: Path | None = None, store: GridStore | None = None) -> 
         app.state.grids = grids
         if load_from_disk:
             grids.load(directory)
+            if os.environ.get("DOWNSTREAM_REQUIRE_DATA") == "1":
+                missing = _missing_loaded_data(grids)
+                if missing:
+                    raise RuntimeError("Required drainage data did not load: " + "; ".join(missing))
         yield
 
     app = FastAPI(
@@ -140,6 +175,7 @@ def create_app(grid_dir: Path | None = None, store: GridStore | None = None) -> 
         status, payload = trace_selection(grids, body.latitude, body.longitude)
         return JSONResponse(payload, status_code=status)
 
+    _mount_frontend(app)
     return app
 
 

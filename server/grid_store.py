@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,7 @@ from hydrology.study import (
 )
 
 DEFAULT_GRID_DIR = REPO / "data" / "processed" / "grid"
+_LOG = logging.getLogger(__name__)
 
 
 class GridStore:
@@ -60,6 +62,7 @@ class GridStore:
         self.facility_catalog: FacilityCatalog | None = None
         self.facility_detail = "facilities_not_loaded"
         self.waterways: WaterwayIndex | None = None
+        self.waterway_detail = "waterways_not_loaded"
         self.latitude_deg = 0.0
 
     def load(self, directory: Path | None = None) -> bool:
@@ -91,6 +94,7 @@ class GridStore:
         self.facility_catalog = None
         self.facility_detail = "facilities_not_loaded"
         self.waterways = None
+        self.waterway_detail = "waterways_not_loaded"
 
     def _read(self, grid_dir: Path) -> None:
         import json
@@ -173,13 +177,17 @@ class GridStore:
         except Exception as exc:
             self.facility_catalog = None
             self.facility_detail = str(exc)
+            _LOG.error("OpenStreetMap facilities did not load: %s", exc)
 
     def _load_waterways(self) -> None:
         """Index mapped rivers and streams. A failure leaves drainage traces usable."""
         try:
             self.waterways = load_osm_waterways(DEFAULT_OSM_PATH, self.latitude_deg)
-        except Exception:
+            self.waterway_detail = ""
+        except Exception as exc:
             self.waterways = None
+            self.waterway_detail = str(exc)
+            _LOG.error("OpenStreetMap waterways did not load: %s", exc)
 
     def _geo(self) -> dict:
         return {
