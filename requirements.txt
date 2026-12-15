@@ -1,0 +1,12 @@
+# Packages required to run the Downstream API.
+# Versions are the ones used to develop and test this project.
+numpy==2.4.3
+fastapi==0.136.3
+uvicorn==0.48.0
+pydantic==2.13.4
+# Imported by hydrology.grid when the API starts. A request does not open the GeoTIFF.
+tifffile==2026.12.12
+
+# Packages required by the API test suite: python -m pytest tests
+pytest==9.1.0
+httpx==0.28.1
