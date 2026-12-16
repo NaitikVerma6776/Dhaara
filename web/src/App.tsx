@@ -14,7 +14,7 @@ const NOTICE =
   "Downstream visualizes drainage connectivity using a 30 m elevation model. It is not a flood forecast, hazard warning, or safety assessment.";
 
 const INTRO =
-  "Downstream shows the calculated drainage route from a hillside in the Kunah Khad study window near Hamirpur. Click inside the dashed boundary to see that route, and which mapped schools, colleges, hospitals, and clinics share it.";
+  "Select a location on the map to see which direction water naturally drains across the hillside, and which nearby schools, hospitals and other places share that route.";
 
 function prefersStackedLayout(): boolean {
   if (typeof window.matchMedia === "function") return window.matchMedia("(max-width: 900px)").matches;
@@ -124,18 +124,24 @@ export function App({ mapRef }: Props) {
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="title-block">
-          <p className="eyebrow">Kunah Khad, near Hamirpur</p>
-          <h1>Downstream</h1>
-          <p className="intro" data-testid="product-intro">
-            {INTRO}
-          </p>
+      <header className="nav">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <div>
+            <p className="brand-name">Downstream</p>
+            <p className="brand-place">Kunah Khad, near Hamirpur</p>
+          </div>
         </div>
       </header>
-      <p className="notice" role="note">
-        {NOTICE}
-      </p>
+      <section className="hero">
+        <h1>Downstream — See where the water goes.</h1>
+        <p className="intro" data-testid="product-intro">
+          {INTRO}
+        </p>
+        <p className="notice" role="note">
+          {NOTICE}
+        </p>
+      </section>
       {studyError ? (
         <main className="unavailable">
           <p>{studyError}</p>
@@ -143,58 +149,49 @@ export function App({ mapRef }: Props) {
       ) : null}
       {!study && !studyError ? (
         <main className="unavailable">
-          <p>Loading the Kunah Khad window…</p>
+          <p>Loading the Kunah Khad area…</p>
         </main>
       ) : null}
       {study ? (
         <main className="workspace">
-          <div className="map-frame">
-            <StudyMap
-              study={study}
-              trace={trace}
-              facilities={facilities}
-              maskUrl={maskUrl}
-              maskVisible={maskVisible}
-              inspectedKey={inspectedKey}
-              onSelect={selectHillside}
-              onInspectFacility={setInspectedKey}
-              onInspectWaterway={() => {
-                const node = document.querySelector("[data-testid='waterway-detail']");
-                if (node instanceof HTMLElement) scrollPanelTo(node);
-              }}
-              mapRef={mapRef}
-            />
-            <p className="map-prompt" data-testid="map-prompt">
-              {trace
-                ? "Click another location inside the dashed boundary to explore a different drainage route."
-                : "Click inside the dashed window to explore a drainage route"}
-            </p>
+          <div className="map-column">
+            <div className="map-frame">
+              <StudyMap
+                study={study}
+                trace={trace}
+                facilities={facilities}
+                maskUrl={maskUrl}
+                maskVisible={maskVisible}
+                inspectedKey={inspectedKey}
+                onSelect={selectHillside}
+                onInspectFacility={setInspectedKey}
+                onInspectWaterway={() => {
+                  const node = document.querySelector("[data-testid='waterway-detail']");
+                  if (node instanceof HTMLElement) scrollPanelTo(node);
+                }}
+                mapRef={mapRef}
+              />
+            </div>
+            <div className="map-controls">
+              <p className="map-prompt" data-testid="map-prompt">
+                {trace
+                  ? "Click another location inside the dashed boundary to explore a different drainage route."
+                  : "Click inside the dashed window to explore a drainage route"}
+              </p>
+              <Legend
+                cellsRaised={study.cells_raised}
+                maskVisible={maskVisible}
+                maskBusy={maskBusy}
+                hasPath={Boolean(trace)}
+                onToggleMask={toggleMask}
+              />
+              {maskError ? <p className="result-message">{maskError}</p> : null}
+            </div>
           </div>
           <aside className="side">
-            <section className="instructions">
-              <h2>Select a hillside</h2>
-              <p>
-                Click inside the study window. Downstream sends that latitude and longitude to the drainage
-                service and draws the path it returns. The click stays on the cell you choose. It is not moved
-                onto a channel.
-              </p>
-              <p>
-                Schools, colleges, hospitals, and clinics are shown from OpenStreetMap. One is listed as
-                connected only when its own elevation cell drains into the selected path.
-              </p>
-              <p>Click another hillside to replace the path.</p>
-            </section>
-            <Legend
-              cellsRaised={study.cells_raised}
-              maskVisible={maskVisible}
-              maskBusy={maskBusy}
-              hasPath={Boolean(trace)}
-              onToggleMask={toggleMask}
-            />
-            {maskError ? <p className="result-message">{maskError}</p> : null}
             {pending ? (
               <p className="result-message" role="status">
-                Tracing the downstream path…
+                Tracing the downhill route…
               </p>
             ) : null}
             {resultMessage ? (
@@ -204,7 +201,7 @@ export function App({ mapRef }: Props) {
             ) : null}
             {!trace && !pending && !resultMessage ? (
               <p className="empty-result" data-testid="empty-result">
-                No hillside is selected yet. Mapped facilities stay on the map. A drainage path appears when the service returns one.
+                No hillside is selected yet. Mapped places stay on the map. A downhill route appears when you click inside the dashed area.
               </p>
             ) : null}
             {trace && selection ? (
@@ -224,20 +221,15 @@ export function App({ mapRef }: Props) {
               inspectedKey={inspectedKey}
               onInspect={setInspectedKey}
             />
-            <Limitations statements={study.statements} />
+            <Limitations statements={study.statements} citation={study.citation} />
           </aside>
         </main>
       ) : null}
-      <footer className="colophon">
-        <p>Map tiles and facility locations © OpenStreetMap contributors, ODbL.</p>
-        {study ? <p>{study.citation}</p> : null}
-        <p>Copernicus organisations are not liable for this use and do not endorse the project.</p>
-        {selection ? (
-          <p className="sr-only">
-            Last accepted selection {formatCoordPair(selection.latitude, selection.longitude)}
-          </p>
-        ) : null}
-      </footer>
+      {selection ? (
+        <p className="sr-only">
+          Last accepted selection {formatCoordPair(selection.latitude, selection.longitude)}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -4,7 +4,7 @@ export const MODIFIED_CELL_NOTE =
   "These cells were raised in the terrain model so water could drain out of enclosed low areas. They are model adjustments, not observed water.";
 
 export const SURFACE_ELEVATION_NOTE =
-  "Flow direction is calculated using conditioned terrain. This profile displays original surface elevation, which may rise locally.";
+  "The downhill route uses a corrected elevation model. Hollows in that model were raised so water could drain out. This chart shows the original ground height, so the line can rise in places.";
 
 type Props = {
   vertices: Vertex[];

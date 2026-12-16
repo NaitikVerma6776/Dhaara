@@ -47,7 +47,7 @@ function statusLine(place: FacilityProperties, connected: boolean): string {
   if (place.trace_status === "missing_elevation") {
     return "No elevation in this cell. No drainage trace was made.";
   }
-  return "Mapped here. Its downstream trace does not meet the selected path.";
+  return "Not connected. Its own downhill route does not join the one you selected.";
 }
 
 export function FacilityPanel({
@@ -86,20 +86,20 @@ export function FacilityPanel({
       <p className="path-note">Source: OpenStreetMap. {facilities?.attribution ?? "© OpenStreetMap contributors, ODbL."}</p>
       {facilities ? (
         <p className="path-note" data-testid="facility-counts" data-ready="true">
-          OpenStreetMap extract: {countPhrase(facilities.counts)}.
+          Mapped places: {countPhrase(facilities.counts)}.
         </p>
       ) : null}
       {facilityError ? <p className="result-message">{facilityError}</p> : null}
       {!facilities && !facilityError ? <p className="path-note">Loading mapped facilities…</p> : null}
       {!hasPath ? (
         <p className="path-note">
-          Select a hillside to see which of these mapped places have a downstream trace that meets that path.
-          A place is not listed as connected because it sits near the line.
+          Choose a place inside the dashed area. A mapped place is connected only when its own downhill route
+          joins the one you selected. Sitting near the line is not enough.
         </p>
       ) : null}
       {hasPath ? (
         <>
-          <h3>Drainage meets this path ({connected.length})</h3>
+          <h3>Connected ({connected.length})</h3>
           {connected.length === 0 ? (
             <p className="path-note" data-testid="connected-empty">
               No mapped school, college, hospital, or clinic has a downstream trace that meets this path.
@@ -121,20 +121,23 @@ export function FacilityPanel({
                     data-longitude={place.longitude}
                     onClick={() => onInspect(key)}
                   >
-                    <span className="facility-name">{displayFacilityName(place.name)}</span>
+                    <span className="facility-name">
+                      <span className="chip chip-on">Connected</span>
+                      {displayFacilityName(place.name)}
+                    </span>
                     <span className="facility-meta">
                       {place.category} · {formatLatitude(place.latitude)}, {formatLongitude(place.longitude)}
                     </span>
                     <span className="facility-meta">
-                      Meets at {formatLatitude(place.meeting_latitude)}, {formatLongitude(place.meeting_longitude)}.{" "}
-                      {formatLength(place.distance_along_path_m)} along the selected drainage path from the clicked cell
+                      Joins at {formatLatitude(place.meeting_latitude)}, {formatLongitude(place.meeting_longitude)}.{" "}
+                      {formatLength(place.distance_along_path_m)} from the place you clicked
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
-          <h3>Mapped, drainage does not meet this path ({others.length})</h3>
+          <h3>Not connected ({others.length})</h3>
           <ul className="facility-list" data-testid="unconnected-facilities" data-count={others.length}>
             {others.map((feature) => {
               const place = feature.properties;
@@ -149,7 +152,10 @@ export function FacilityPanel({
                     data-category={place.category}
                     onClick={() => onInspect(key)}
                   >
-                    <span className="facility-name">{displayFacilityName(place.name)}</span>
+                    <span className="facility-name">
+                      <span className="chip">Not connected</span>
+                      {displayFacilityName(place.name)}
+                    </span>
                     <span className="facility-meta">
                       {place.category} · {statusLine(place, false)}
                     </span>
@@ -182,7 +188,7 @@ export function FacilityPanel({
             </div>
             {inspected.properties.osm_source ? (
               <div>
-                <dt>Mapped source tag</dt>
+                <dt>How OpenStreetMap recorded this place</dt>
                 <dd>{inspected.properties.osm_source}</dd>
               </div>
             ) : null}
@@ -193,7 +199,7 @@ export function FacilityPanel({
             {inspectedConnection ? (
               <>
                 <div>
-                  <dt>Meeting cell</dt>
+                  <dt>Where the routes meet</dt>
                   <dd>
                     {formatLatitude(inspectedConnection.meeting_latitude)},{" "}
                     {formatLongitude(inspectedConnection.meeting_longitude)}
@@ -211,7 +217,7 @@ export function FacilityPanel({
           </dl>
           {(inspected.properties.drainage_path ?? []).length >= 2 ? (
             <p className="path-note">
-              The dashed line is this place's stored drainage chain. The solid line is the selected hillside path.
+              The dashed line is this place's stored drainage chain, its own downhill route. The solid line is the route you selected.
             </p>
           ) : null}
           <p className="path-note">Mapped, not independently verified.</p>

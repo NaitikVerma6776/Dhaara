@@ -17,11 +17,12 @@ afterEach(() => {
 async function renderMap(): Promise<RefObject<LeafletMap | null>> {
   const mapRef = createRef<LeafletMap>();
   render(<App mapRef={mapRef} />);
-  expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
-  expect(await screen.findByText(/Click inside the study window/)).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Downstream — See where the water goes." })).toBeInTheDocument();
   expect(await screen.findByTestId("facility-notice")).toHaveTextContent("not independently verified");
-  expect(screen.getByTestId("product-intro")).toHaveTextContent("Kunah Khad study window near Hamirpur");
-  expect(screen.getByTestId("product-intro")).toHaveTextContent("mapped schools, colleges, hospitals, and clinics");
+  expect(screen.getByTestId("product-intro")).toHaveTextContent(
+    "which direction water naturally drains across the hillside",
+  );
+  expect(screen.getByTestId("product-intro")).toHaveTextContent("schools, hospitals and other places");
   expect(screen.getByTestId("map-prompt")).toHaveTextContent("Click inside the dashed window to explore a drainage route");
   expect(screen.getByText(/It is not a flood forecast, hazard warning, or safety assessment/)).toBeInTheDocument();
   expect(screen.getByTestId("connection-status")).toHaveTextContent("has not yet been determined");
@@ -100,8 +101,8 @@ describe("map selection against the drainage API", () => {
       });
     });
     expect(screen.getByTestId("path-start")).toHaveAttribute("data-latitude", pathLatitude);
-    expect(screen.getByRole("heading", { name: "Drainage meets this path (29)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Mapped, drainage does not meet this path (13)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Connected (29)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Not connected (13)" })).toBeInTheDocument();
     expect(screen.getByTestId("modified-note")).toHaveTextContent(
       "These cells were raised in the terrain model so water could drain out of enclosed low areas. They are model adjustments, not observed water.",
     );
@@ -110,7 +111,7 @@ describe("map selection against the drainage API", () => {
       "Reached study boundary means the calculated path reached the edge of the study window. It is not a real-world river outlet.",
     );
     expect(screen.getByTestId("profile-surface-note")).toHaveTextContent(
-      "Flow direction is calculated using conditioned terrain. This profile displays original surface elevation, which may rise locally.",
+      "The downhill route uses a corrected elevation model. Hollows in that model were raised so water could drain out. This chart shows the original ground height, so the line can rise in places.",
     );
     expect(screen.getByTestId("map-prompt")).toHaveTextContent(
       "Click another location inside the dashed boundary to explore a different drainage route.",

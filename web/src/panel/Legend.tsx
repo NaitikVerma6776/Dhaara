@@ -12,89 +12,89 @@ type Props = {
 export function Legend({ cellsRaised, maskVisible, maskBusy, hasPath, onToggleMask }: Props) {
   return (
     <section className="legend" aria-label="Map legend">
-      <h2>Legend</h2>
-      <ul>
-        <li>
-          <span className="swatch swatch-window" />
-          Study window
-        </li>
-        <li>
-          <span className="swatch swatch-small" />
-          Smaller branch of the selected hillside path. Stream map incomplete
-        </li>
-        <li>
-          <span className="swatch swatch-large" />
-          Large channel of the selected hillside path, upstream area at least 50 km²
-        </li>
-        <li>
-          <span className="swatch swatch-chain" />
-          Selected facility's stored drainage chain
-        </li>
-        <li>
-          <span className="swatch swatch-start" />
-          Start of the selected hillside path
-        </li>
-        <li>
-          <span className="swatch swatch-end" />
-          End of the selected hillside path
-        </li>
-        <li>
-          <span className="swatch swatch-meeting" />
-          Meeting cell, where that facility's drainage joins the selected path
-        </li>
-        <li>
-          <span className="swatch swatch-waterway" />
-          Joins mapped waterway
-        </li>
-        <li>
-          <span className="swatch swatch-waterway-line" />
-          Mapped line used for that match
-        </li>
-        <li className="legend-label">Facility shapes</li>
-        <li>
-          <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("school", false) }} />
-          School
-        </li>
-        <li>
-          <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("college", false) }} />
-          College
-        </li>
-        <li>
-          <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("hospital", false) }} />
-          Hospital
-        </li>
-        <li>
-          <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("clinic", false) }} />
-          Clinic
-        </li>
-        <li>
-          <span className="swatch swatch-solid" />
-          Solid fill: drainage meets the selected path
-        </li>
-        <li>
-          <span className="swatch swatch-outline" />
-          Outline: drainage does not meet the selected path
-        </li>
-        <li className="legend-note" data-testid="connection-status">
-          {hasPath
-            ? "A solid marker means drainage meets the selected path. An outline means drainage does not meet the selected path."
-            : "Connection status has not yet been determined. After a hillside is selected, a solid marker means drainage meets that path. An outline means drainage does not meet that path."}
-        </li>
-        <li className="legend-note">Mapped in OpenStreetMap. Not independently verified.</li>
-        <li>
-          <label className="mask-toggle">
-            <input
-              type="checkbox"
-              checked={maskVisible}
-              onChange={(event) => onToggleMask(event.target.checked)}
-            />
-            <span className="swatch swatch-mask" />
-            Raised cells in the window ({cellsRaised.toLocaleString("en-US")})
-          </label>
-          <p className="legend-note">{MODIFIED_CELL_NOTE}</p>
-          {maskBusy ? <span className="mask-status">Loading the raised-cell layer…</span> : null}
-        </li>
-      </ul>
+      <label className="mask-toggle">
+        <input
+          type="checkbox"
+          checked={maskVisible}
+          onChange={(event) => onToggleMask(event.target.checked)}
+        />
+        <span className="swatch swatch-mask" />
+        Show raised ground ({cellsRaised.toLocaleString("en-US")} cells)
+      </label>
+      {maskBusy ? <span className="mask-status">Loading the raised-ground layer…</span> : null}
+      <details className="map-key">
+        <summary>Map key</summary>
+        <ul>
+          <li>
+            <span className="swatch swatch-window" />
+            Dashed line: the area you can click
+          </li>
+          <li>
+            <span className="swatch swatch-small" />
+            Thinner line: a smaller part of the route. The stream map does not cover it fully
+          </li>
+          <li>
+            <span className="swatch swatch-large" />
+            Thicker line: the main part of the route, draining at least 50 km²
+          </li>
+          <li>
+            <span className="swatch swatch-start" />
+            Start, the place you clicked
+          </li>
+          <li>
+            <span className="swatch swatch-end" />
+            End of the route
+          </li>
+          <li>
+            <span className="swatch swatch-meeting" />
+            Where a place’s own downhill route joins the one you selected
+          </li>
+          <li>
+            <span className="swatch swatch-waterway" />
+            Where the route stays near a mapped stream
+          </li>
+          <li>
+            <span className="swatch swatch-waterway-line" />
+            That mapped stream
+          </li>
+          <li>
+            <span className="swatch swatch-chain" />
+            A selected place’s own downhill route
+          </li>
+          <li className="legend-label">Place shapes</li>
+          <li>
+            <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("school", false) }} />
+            School
+          </li>
+          <li>
+            <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("college", false) }} />
+            College
+          </li>
+          <li>
+            <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("hospital", false) }} />
+            Hospital
+          </li>
+          <li>
+            <span className="glyph" dangerouslySetInnerHTML={{ __html: facilityMarkup("clinic", false) }} />
+            Clinic
+          </li>
+          <li>
+            <span className="swatch swatch-solid" />
+            Filled: its downhill route joins the one you selected
+          </li>
+          <li>
+            <span className="swatch swatch-outline" />
+            Outline: its downhill route does not join
+          </li>
+          <li className="legend-note" data-testid="connection-status">
+            {hasPath
+              ? "A solid marker means drainage meets the selected path. An outline does not."
+              : "Connection has not yet been determined. Choose a place inside the dashed area."}
+          </li>
+          <li className="legend-note">Mapped in OpenStreetMap. Not independently verified.</li>
+          <li className="legend-note">{MODIFIED_CELL_NOTE}</li>
+        </ul>
+      </details>
     </section>
   );
 }
