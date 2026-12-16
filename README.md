@@ -93,8 +93,8 @@ To check the project, run `python -m pytest tests` in the project folder. In the
 
 ## Try it and read the code
 
-- Live site: https://downstream1.onrender.com/
-- Code: https://github.com/NaitikVerma6776/genh
+- Live site: https://dhaara-jxzr.onrender.com/
+- Code: https://github.com/NaitikVerma6776/Dhaara
 
 ## Credits and licences
 
