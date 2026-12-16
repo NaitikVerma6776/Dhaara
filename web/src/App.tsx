@@ -30,11 +30,6 @@ const WELCOME_NOTE =
 
 type Screen = "welcome" | "map";
 
-function prefersStackedLayout(): boolean {
-  if (typeof window.matchMedia === "function") return window.matchMedia("(max-width: 900px)").matches;
-  return window.innerWidth <= 900;
-}
-
 type Point = { latitude: number; longitude: number };
 
 type Props = {
@@ -115,7 +110,6 @@ export function App({ mapRef }: Props) {
   const [facilities, setFacilities] = useState<FacilityCollection | null>(null);
   const [facilityError, setFacilityError] = useState<string | null>(null);
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
-  const [narrow, setNarrow] = useState(prefersStackedLayout);
   const [view, setView] = useState<Screen>("welcome");
   const requestId = useRef(0);
 
@@ -143,14 +137,6 @@ export function App({ mapRef }: Props) {
     }
     setView("welcome");
   }
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(max-width: 900px)");
-    const onChange = () => setNarrow(media.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -226,11 +212,6 @@ export function App({ mapRef }: Props) {
   const selectionDiffers = Boolean(
     pick && checked && (pick.latitude !== checked.latitude || pick.longitude !== checked.longitude),
   );
-  const framePad = trace && !minimized
-    ? narrow
-      ? { right: 12, bottom: Math.round(window.innerHeight * 0.42) }
-      : { right: 380, bottom: 24 }
-    : { right: 24, bottom: pick ? 140 : 24 };
 
   if (view === "welcome") {
     return (
@@ -262,7 +243,6 @@ export function App({ mapRef }: Props) {
           maskVisible={maskVisible}
           inspectedKey={inspectedKey}
           picked={pick}
-          framePad={framePad}
           onSelect={selectHillside}
           onInspectFacility={setInspectedKey}
           onInspectWaterway={() => {

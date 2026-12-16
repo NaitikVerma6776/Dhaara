@@ -13,7 +13,6 @@ type Props = {
   maskVisible: boolean;
   inspectedKey: string | null;
   picked: { latitude: number; longitude: number } | null;
-  framePad: { right: number; bottom: number };
   onSelect: (latitude: number, longitude: number) => void;
   onInspectFacility: (key: string) => void;
   onInspectWaterway?: () => void;
@@ -60,33 +59,6 @@ function KeepMapSized() {
   return null;
 }
 
-function FrameRoute({
-  trace,
-  framePad,
-}: {
-  trace: TraceResponse | null;
-  framePad: { right: number; bottom: number };
-}) {
-  const map = useMap();
-  const signature = trace
-    ? `${trace.path.coordinates.length}:${trace.path.coordinates[0]?.join(",")}:${framePad.right}:${framePad.bottom}`
-    : "none";
-  useEffect(() => {
-    const size = map.getSize();
-    if (size.x === 0 || size.y === 0) return;
-    map.invalidateSize();
-    if (!trace || trace.path.coordinates.length < 2) return;
-    const latlngs = trace.path.coordinates.map(([longitude, latitude]) => [latitude, longitude] as [number, number]);
-    map.fitBounds(latlngs, {
-      paddingTopLeft: [36, 72],
-      paddingBottomRight: [framePad.right + 24, framePad.bottom + 24],
-      maxZoom: 13,
-      animate: false,
-    });
-  }, [map, signature, trace, framePad.right, framePad.bottom]);
-  return null;
-}
-
 function useMarkerScale(): { visual: number; hit: number } {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
@@ -121,7 +93,6 @@ export function StudyMap({
   maskVisible,
   inspectedKey,
   picked,
-  framePad,
   onSelect,
   onInspectFacility,
   onInspectWaterway,
@@ -173,7 +144,6 @@ export function StudyMap({
     >
       <MapBridge mapRef={mapRef} />
       <KeepMapSized />
-      <FrameRoute trace={trace} framePad={framePad} />
       <MapClick onSelect={onSelect} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

@@ -979,9 +979,9 @@ h2 {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 2rem 1.25rem 9rem;
+  padding: 2.4rem 1.25rem calc(min(42vh, 22rem) + 1.75rem);
   overflow: auto;
   background:
     radial-gradient(circle at 18% 12%, rgba(168, 195, 160, 0.45), transparent 22rem),
@@ -1178,8 +1178,7 @@ h2 {
   }
 
   .welcome {
-    align-items: flex-start;
-    padding: 1rem 0.8rem 6.5rem;
+    padding: 1.15rem 0.8rem calc(min(42vh, 22rem) + 1.35rem);
   }
 
   .welcome-card {
