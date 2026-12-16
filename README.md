@@ -1,12 +1,12 @@
-# Downstream
+# Dhaara (धारा)
 
-Downstream shows the calculated drainage route from a clicked hillside in the Kunah Khad study window near Hamirpur. It also shows which mapped schools, colleges, hospitals, and clinics share that route, and the first place the route stays with one mapped river or stream.
+Dhaara shows the calculated drainage route from a clicked hillside in the Kunah Khad study window near Hamirpur. It also shows which mapped schools, colleges, hospitals, and clinics share that route, and the first place the route stays with one mapped river or stream.
 
 The page is a local map. It uses a 30 m elevation model. It is not a flood forecast, hazard warning, or safety assessment.
 
 ## The problem
 
-A point on a hillside and a building in the valley can look close on a map and still drain in different directions. Downstream answers a narrower question: from this elevation cell, which way does the conditioned terrain model drain, and which mapped facilities have their own downstream trace into that same path?
+A point on a hillside and a building in the valley can look close on a map and still drain in different directions. Dhaara answers a narrower question: from this elevation cell, which way does the conditioned terrain model drain, and which mapped facilities have their own downstream trace into that same path?
 
 It does not estimate flood depth, arrival time, or whether a place is safe.
 

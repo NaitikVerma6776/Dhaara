@@ -1,4 +1,4 @@
-# Downstream API
+# Dhaara API
 
 Local JSON API over the precomputed Kunah Khad grids. It does not recompute priority flood or D8, and it does not start a frontend or a cloud service.
 

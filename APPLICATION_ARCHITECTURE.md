@@ -1,4 +1,4 @@
-# Downstream application architecture
+# Dhaara application architecture
 
 **Status:** implemented as a local application. The FastAPI process in `server/` and the React map in `web/` are the running product. Nothing in this repository is deployed, and it does not create cloud resources. Operator instructions are in `README.md`. The HTTP contract is in `API.md`.  
 **Feasibility decision this implementation follows:** GO, only with priority-flood conditioning before D8. See `DOWNSTREAM_FEASIBILITY_REPORT.md`.  
