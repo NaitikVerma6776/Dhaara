@@ -175,8 +175,11 @@ export function App({ mapRef }: Props) {
     );
   }
 
+  const docked = Boolean(pick);
+  const sheetOpen = Boolean(trace && checked && !minimized);
+
   return (
-    <div className="app">
+    <div className={`app${docked ? " has-dock" : ""}${sheetOpen ? " sheet-open" : ""}`}>
       <div className="map-stage">
         <StudyMap
           study={study}
@@ -204,7 +207,7 @@ export function App({ mapRef }: Props) {
           </h1>
           <p className="tagline">{TAGLINE}</p>
         </div>
-        <div className="hud-tools">
+        <div className="hud-key">
           <Legend
             cellsRaised={study.cells_raised}
             maskVisible={maskVisible}
@@ -213,6 +216,8 @@ export function App({ mapRef }: Props) {
             onToggleMask={toggleMask}
           />
           {maskError ? <p className="result-message">{maskError}</p> : null}
+        </div>
+        <div className="hud-tools">
           <details className="about">
             <summary>About</summary>
             <p className="intro" data-testid="product-intro">{INTRO}</p>

@@ -732,6 +732,7 @@ h2 {
 
 .logo,
 .hud-tools,
+.hud-key,
 .hud-bottom > * {
   pointer-events: auto;
 }
@@ -784,7 +785,18 @@ h2 {
   gap: 0.4rem;
 }
 
-.hud-tools .legend,
+.hud-key {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.7rem;
+  width: min(16.5rem, calc(100% - 26rem));
+  max-height: calc(100% - 6.5rem);
+  overflow: auto;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.hud-key .legend,
 .about {
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--line);
@@ -1042,7 +1054,23 @@ h2 {
     width: min(11.4rem, calc(100% - 12.2rem));
   }
 
-  .hud-tools .legend,
+  .hud-key {
+    left: 0.55rem;
+    bottom: 0.55rem;
+    width: min(14.5rem, calc(100% - 1.1rem));
+    max-height: 28vh;
+  }
+
+  .has-dock .hud-key {
+    bottom: 9.4rem;
+  }
+
+  .sheet-open .hud-key {
+    bottom: calc(46vh + 0.7rem);
+    max-height: 20vh;
+  }
+
+  .hud-key .legend,
   .about,
   .mask-toggle,
   .map-key summary,
