@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { TraceResponse } from "../types";
-import { NO_WATERWAY_JOIN, TracePanel } from "./TracePanel";
+import { SURFACE_ELEVATION_NOTE } from "./ElevationProfile";
+import { NO_WATERWAY_JOIN, OUTLET_EXPLANATION, TracePanel } from "./TracePanel";
 
 function trace(waterway: TraceResponse["waterway_join"]): TraceResponse {
   const vertex = {
@@ -41,5 +42,8 @@ describe("waterway join copy", () => {
     render(<TracePanel trace={trace(null)} selectedLatitude={31.7} selectedLongitude={76.5} />);
     expect(screen.getByTestId("waterway-none")).toHaveTextContent(NO_WATERWAY_JOIN);
     expect(screen.queryByTestId("waterway-detail")).not.toBeInTheDocument();
+    expect(screen.getByText("Reached study boundary")).toBeInTheDocument();
+    expect(screen.getByTestId("outlet-note")).toHaveTextContent(OUTLET_EXPLANATION);
+    expect(screen.getByTestId("profile-surface-note")).toHaveTextContent(SURFACE_ELEVATION_NOTE);
   });
 });

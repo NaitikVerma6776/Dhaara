@@ -165,7 +165,9 @@ export function App({ mapRef }: Props) {
               mapRef={mapRef}
             />
             <p className="map-prompt" data-testid="map-prompt">
-              Click inside the dashed window to explore a drainage route
+              {trace
+                ? "Click another location inside the dashed boundary to explore a different drainage route."
+                : "Click inside the dashed window to explore a drainage route"}
             </p>
           </div>
           <aside className="side">

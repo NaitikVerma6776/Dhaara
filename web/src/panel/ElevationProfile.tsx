@@ -3,6 +3,9 @@ import type { Vertex } from "../types";
 export const MODIFIED_CELL_NOTE =
   "These cells were raised in the terrain model so water could drain out of enclosed low areas. They are model adjustments, not observed water.";
 
+export const SURFACE_ELEVATION_NOTE =
+  "Flow direction is calculated using conditioned terrain. This profile displays original surface elevation, which may rise locally.";
+
 type Props = {
   vertices: Vertex[];
 };
@@ -25,6 +28,9 @@ export function ElevationProfile({ vertices }: Props) {
   return (
     <figure className="profile" data-testid="elevation-profile">
       <figcaption>Elevation along the drainage path</figcaption>
+      <p className="profile-key" data-testid="profile-surface-note">
+        {SURFACE_ELEVATION_NOTE}
+      </p>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Elevation in metres along the drainage path, from the selected cell to the end">
         <text x={4} y={12} className="tick" data-testid="profile-elevation-unit">
           m

@@ -6,7 +6,7 @@ export const NO_WATERWAY_JOIN =
   "No mapped waterway connection was identified.";
 
 export const OUTLET_EXPLANATION =
-  "Reaching an outlet means the calculated path reached the edge of the study window.";
+  "Reached study boundary means the calculated path reached the edge of the study window. It is not a real-world river outlet.";
 
 type Props = {
   trace: TraceResponse;
@@ -56,7 +56,7 @@ export function TracePanel({ trace, selectedLatitude, selectedLongitude }: Props
           <dd data-testid="modified-count">{trace.modified_cell_count.toLocaleString("en-US")}</dd>
         </div>
         <div>
-          <dt>Reached an outlet</dt>
+          <dt>Reached study boundary</dt>
           <dd data-testid="reached-outlet">{trace.reached_outlet ? "Yes" : "No"}</dd>
         </div>
       </dl>

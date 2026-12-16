@@ -105,8 +105,15 @@ describe("map selection against the drainage API", () => {
     expect(screen.getByTestId("modified-note")).toHaveTextContent(
       "These cells were raised in the terrain model so water could drain out of enclosed low areas. They are model adjustments, not observed water.",
     );
+    expect(screen.getByText("Reached study boundary")).toBeInTheDocument();
     expect(screen.getByTestId("outlet-note")).toHaveTextContent(
-      "Reaching an outlet means the calculated path reached the edge of the study window.",
+      "Reached study boundary means the calculated path reached the edge of the study window. It is not a real-world river outlet.",
+    );
+    expect(screen.getByTestId("profile-surface-note")).toHaveTextContent(
+      "Flow direction is calculated using conditioned terrain. This profile displays original surface elevation, which may rise locally.",
+    );
+    expect(screen.getByTestId("map-prompt")).toHaveTextContent(
+      "Click another location inside the dashed boundary to explore a different drainage route.",
     );
     expect(screen.getByTestId("profile-elevation-unit")).toHaveTextContent("m");
     expect(screen.getByTestId("connection-status")).toHaveTextContent(
