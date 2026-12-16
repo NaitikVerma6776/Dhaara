@@ -80,7 +80,7 @@ export function FacilityPanel({
   return (
     <section className="facilities">
       <h2>Mapped facilities</h2>
-      <p className="facility-notice" role="note" data-testid="facility-notice">
+      <p className="facility-notice" role="note">
         {FACILITY_NOTICE}
       </p>
       <p className="path-note">Source: OpenStreetMap. {facilities?.attribution ?? "© OpenStreetMap contributors, ODbL."}</p>

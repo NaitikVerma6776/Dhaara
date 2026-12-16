@@ -4,8 +4,8 @@ export type FacilitySymbol = "school" | "college" | "hospital" | "clinic";
 
 const SYMBOL_COLOR: Record<FacilitySymbol, string> = {
   school: "#1f4e5f",
-  college: "#3f6b4e",
-  hospital: "#14343f",
+  college: "#245c43",
+  hospital: "#163e2e",
   clinic: "#8a5a2a",
 };
 
@@ -19,9 +19,9 @@ export function facilitySymbol(amenity: string): FacilitySymbol {
 export function facilityMarkup(amenity: string, connected: boolean, testId?: string, size = 16): string {
   const symbol = facilitySymbol(amenity);
   const color = SYMBOL_COLOR[symbol];
-  const fill = connected ? color : "#f7f4ee";
+  const fill = connected ? color : "#f7f8f2";
   const weight = connected ? 2.2 : 1.4;
-  const plus = connected ? "#f7f4ee" : color;
+  const plus = connected ? "#f7f8f2" : color;
   let shape = "";
   if (symbol === "school") {
     shape = `<rect x="2.5" y="2.5" width="11" height="11" rx="1" fill="${fill}" stroke="${color}" stroke-width="${weight}"/>`;

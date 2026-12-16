@@ -12,6 +12,8 @@ type Props = {
   maskUrl: string | null;
   maskVisible: boolean;
   inspectedKey: string | null;
+  picked: { latitude: number; longitude: number } | null;
+  framePad: { right: number; bottom: number };
   onSelect: (latitude: number, longitude: number) => void;
   onInspectFacility: (key: string) => void;
   onInspectWaterway?: () => void;
@@ -39,6 +41,52 @@ function MapClick({ onSelect }: { onSelect: (latitude: number, longitude: number
   return null;
 }
 
+function KeepMapSized() {
+  const map = useMap();
+  useEffect(() => {
+    const update = () => {
+      const size = map.getSize();
+      if (size.x > 0 && size.y > 0) map.invalidateSize();
+    };
+    update();
+    window.addEventListener("resize", update);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
+    observer?.observe(map.getContainer());
+    return () => {
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, [map]);
+  return null;
+}
+
+function FrameRoute({
+  trace,
+  framePad,
+}: {
+  trace: TraceResponse | null;
+  framePad: { right: number; bottom: number };
+}) {
+  const map = useMap();
+  const signature = trace
+    ? `${trace.path.coordinates.length}:${trace.path.coordinates[0]?.join(",")}:${framePad.right}:${framePad.bottom}`
+    : "none";
+  useEffect(() => {
+    const size = map.getSize();
+    if (size.x === 0 || size.y === 0) return;
+    map.invalidateSize();
+    if (!trace || trace.path.coordinates.length < 2) return;
+    const latlngs = trace.path.coordinates.map(([longitude, latitude]) => [latitude, longitude] as [number, number]);
+    map.fitBounds(latlngs, {
+      paddingTopLeft: [36, 72],
+      paddingBottomRight: [framePad.right + 24, framePad.bottom + 24],
+      maxZoom: 13,
+      animate: false,
+    });
+  }, [map, signature, trace, framePad.right, framePad.bottom]);
+  return null;
+}
+
 function useMarkerScale(): { visual: number; hit: number } {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
@@ -55,8 +103,9 @@ function useMarkerScale(): { visual: number; hit: number } {
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
-  const visual = zoom < 12 ? 12 : 18;
-  const hit = narrow ? Math.max(40, visual) : visual + 8;
+  const visual = zoom < 12 ? 14 : 18;
+  // Keep the phone hit box under 40px. A larger box covered nearby ground and the map never received the tap.
+  const hit = narrow ? 34 : visual + 10;
   return { visual, hit };
 }
 
@@ -71,6 +120,8 @@ export function StudyMap({
   maskUrl,
   maskVisible,
   inspectedKey,
+  picked,
+  framePad,
   onSelect,
   onInspectFacility,
   onInspectWaterway,
@@ -121,6 +172,8 @@ export function StudyMap({
       aria-label="Map of the Kunah Khad study window"
     >
       <MapBridge mapRef={mapRef} />
+      <KeepMapSized />
+      <FrameRoute trace={trace} framePad={framePad} />
       <MapClick onSelect={onSelect} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -129,7 +182,7 @@ export function StudyMap({
       {maskVisible && maskUrl ? <ImageOverlay url={maskUrl} bounds={bounds} opacity={0.9} /> : null}
       <Polygon
         positions={frame}
-        pathOptions={{ color: "#24312c", weight: 1.5, dashArray: "5 7", fill: false }}
+        pathOptions={{ color: "#245c43", weight: 1.5, dashArray: "5 7", fill: false }}
       />
       {chain.length >= 2 ? (
         <Polyline
@@ -162,6 +215,13 @@ export function StudyMap({
           eventHandlers={{ click: stopMapClick }}
         />
       ) : null}
+      {picked ? (
+        <CircleMarker
+          center={[picked.latitude, picked.longitude]}
+          radius={8}
+          pathOptions={{ color: "#245c43", weight: 3, fillColor: "#ffffff", fillOpacity: 1, bubblingMouseEvents: false }}
+        />
+      ) : null}
       <FacilityMarkers
         features={ordered}
         connectedKeys={connectedKeys}
@@ -171,21 +231,21 @@ export function StudyMap({
         <Polyline
           key={`small-${index}`}
           positions={positions}
-          pathOptions={{ color: "#4f7f90", weight: 3, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
+          pathOptions={{ color: "#3d7a62", weight: 3, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
         />
       ))}
       {segments.larger.map((positions, index) => (
         <Polyline
           key={`large-${index}`}
           positions={positions}
-          pathOptions={{ color: "#14343f", weight: 4.5, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
+          pathOptions={{ color: "#163e2e", weight: 4.5, opacity: 0.95, lineCap: "round", lineJoin: "round" }}
         />
       ))}
       {start ? (
         <CircleMarker
           center={[start.latitude, start.longitude]}
           radius={7}
-          pathOptions={{ color: "#1b2421", weight: 2, fillColor: "#f7f4ee", fillOpacity: 1, bubblingMouseEvents: false }}
+          pathOptions={{ color: "#245c43", weight: 2, fillColor: "#f7f8f2", fillOpacity: 1, bubblingMouseEvents: false }}
           eventHandlers={{ click: stopMapClick }}
         />
       ) : null}
@@ -193,7 +253,7 @@ export function StudyMap({
         <CircleMarker
           center={[end.latitude, end.longitude]}
           radius={7}
-          pathOptions={{ color: "#1b2421", weight: 2, fillColor: "#1f4e5f", fillOpacity: 1, bubblingMouseEvents: false }}
+          pathOptions={{ color: "#245c43", weight: 2, fillColor: "#163e2e", fillOpacity: 1, bubblingMouseEvents: false }}
           eventHandlers={{ click: stopMapClick }}
         />
       ) : null}
@@ -205,8 +265,8 @@ export function StudyMap({
           icon={divIcon({
             className: "meeting-marker",
             html: `<span class="meeting-glyph" data-testid="meeting-cell"></span>`,
-            iconSize: [16, 16],
-            iconAnchor: [8, 8],
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
           })}
           eventHandlers={{ click: stopMapClick }}
         />
@@ -219,8 +279,8 @@ export function StudyMap({
           icon={divIcon({
             className: "waterway-marker",
             html: `<span class="waterway-pin" data-testid="waterway-join"></span>`,
-            iconSize: [16, 16],
-            iconAnchor: [8, 14],
+            iconSize: [32, 32],
+            iconAnchor: [16, 22],
           })}
           eventHandlers={{
             click: (event) => {

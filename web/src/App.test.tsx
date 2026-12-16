@@ -3,7 +3,7 @@ import { latLng, type Map as LeafletMap } from "leaflet";
 import { createRef, type RefObject } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { fetchFacilities, fetchTrace } from "./api";
+import { API_BASE, fetchFacilities, fetchTrace } from "./api";
 import type { ConnectedFacility } from "./types";
 
 const HILLSIDE = { latitude: 31.698194444444443, longitude: 76.6048611111111 };
@@ -17,17 +17,42 @@ afterEach(() => {
 async function renderMap(): Promise<RefObject<LeafletMap | null>> {
   const mapRef = createRef<LeafletMap>();
   render(<App mapRef={mapRef} />);
-  expect(await screen.findByRole("heading", { name: "Downstream — See where the water goes." })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
   expect(await screen.findByTestId("facility-notice")).toHaveTextContent("not independently verified");
   expect(screen.getByTestId("product-intro")).toHaveTextContent(
     "which direction water naturally drains across the hillside",
   );
   expect(screen.getByTestId("product-intro")).toHaveTextContent("schools, hospitals and other places");
-  expect(screen.getByTestId("map-prompt")).toHaveTextContent("Click inside the dashed window to explore a drainage route");
+  expect(screen.getByTestId("map-prompt")).toHaveTextContent(
+    "Tap inside the dashed boundary to see the drainage route.",
+  );
   expect(screen.getByText(/It is not a flood forecast, hazard warning, or safety assessment/)).toBeInTheDocument();
-  expect(screen.getByTestId("connection-status")).toHaveTextContent("has not yet been determined");
+  expect(await screen.findByTestId("connection-status")).toHaveTextContent("has not yet been determined");
+  expect(screen.getByText("See where the water goes.")).toBeInTheDocument();
+  expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
   await waitFor(() => expect(mapRef.current).not.toBeNull());
   return mapRef;
+}
+
+function jsonResponse(body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function fireLayer(map: LeafletMap, title: string) {
+  let fired = false;
+  map.eachLayer((layer) => {
+    if (fired) return;
+    const layerTitle = (layer as { options?: { title?: string } }).options?.title;
+    if (layerTitle !== title) return;
+    (layer as { fire: (name: string, data: object) => void }).fire("click", {
+      originalEvent: { stopPropagation() {} },
+    });
+    fired = true;
+  });
+  return fired;
 }
 
 function connectedIds(places: ConnectedFacility[]): string {
@@ -47,7 +72,9 @@ describe("map selection against the drainage API", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
 
     clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    expect(screen.queryByRole("button", { name: "Check this route" })).not.toBeInTheDocument();
 
+    await screen.findByTestId("path-length");
     const start = await screen.findByTestId("path-start");
     const end = await screen.findByTestId("path-end");
     const first = expected.vertices[0];
@@ -114,7 +141,7 @@ describe("map selection against the drainage API", () => {
       "The downhill route uses a corrected elevation model. Hollows in that model were raised so water could drain out. This chart shows the original ground height, so the line can rise in places.",
     );
     expect(screen.getByTestId("map-prompt")).toHaveTextContent(
-      "Click another location inside the dashed boundary to explore a different drainage route.",
+      "Tap another place inside the dashed boundary.",
     );
     expect(screen.getByTestId("profile-elevation-unit")).toHaveTextContent("m");
     expect(screen.getByTestId("connection-status")).toHaveTextContent(
@@ -182,6 +209,7 @@ describe("map selection against the drainage API", () => {
   it("replaces the previous path when another hillside is selected", async () => {
     const mapRef = await renderMap();
     clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    await screen.findByTestId("path-length");
     const firstStart = (await screen.findByTestId("path-start")).getAttribute("data-latitude");
 
     const hamirpur = await fetchTrace(HAMIRPUR.latitude, HAMIRPUR.longitude);
@@ -209,6 +237,7 @@ describe("map selection against the drainage API", () => {
     const mapRef = await renderMap();
     const hamirpur = await fetchTrace(HAMIRPUR.latitude, HAMIRPUR.longitude);
     clickMap(mapRef, HAMIRPUR.latitude, HAMIRPUR.longitude);
+    await screen.findByTestId("path-length");
     await screen.findByTestId("path-start");
 
     clickMap(mapRef, OUTSIDE.latitude, OUTSIDE.longitude);
@@ -222,5 +251,146 @@ describe("map selection against the drainage API", () => {
       "data-ids",
       connectedIds(hamirpur.connected_facilities),
     );
+  });
+
+  it("shows the loading screen only until the drainage study is ready", async () => {
+    const realFetch = globalThis.fetch.bind(globalThis);
+    let releaseStudy: (response: Response) => void = () => {};
+    const studyGate = new Promise<Response>((resolve) => {
+      releaseStudy = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      if (String(input).includes("/api/study")) return studyGate;
+      return realFetch(input, init);
+    });
+
+    render(<App />);
+    expect(screen.getByTestId("boot-screen")).toHaveTextContent("Preparing the drainage map…");
+    expect(screen.getByTestId("boot-screen")).toHaveTextContent("See where the water goes.");
+    expect(screen.queryByRole("heading", { name: "Downstream" })).not.toBeInTheDocument();
+
+    const study = await realFetch(`${API_BASE}/api/study`);
+    releaseStudy(study);
+    expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
+    expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
+    fetchSpy.mockRestore();
+  });
+
+  it("shows a useful message when the drainage study cannot be loaded", async () => {
+    const realFetch = globalThis.fetch.bind(globalThis);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      if (String(input).includes("/api/study")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: "grid_not_loaded" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          }),
+        );
+      }
+      return realFetch(input, init);
+    });
+
+    render(<App />);
+    expect(await screen.findByTestId("boot-error")).toHaveTextContent("The drainage grid is not available.");
+    expect(screen.getByTestId("boot-screen")).toBeInTheDocument();
+    expect(screen.queryByText("Preparing the drainage map…")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Downstream" })).not.toBeInTheDocument();
+    fetchSpy.mockRestore();
+  });
+
+  it("keeps only the latest route when an older request finishes later", async () => {
+    const mapRef = await renderMap();
+    const hillside = await fetchTrace(HILLSIDE.latitude, HILLSIDE.longitude);
+    const hamirpur = await fetchTrace(HAMIRPUR.latitude, HAMIRPUR.longitude);
+    const realFetch = globalThis.fetch.bind(globalThis);
+    let releaseHillside: (response: Response) => void = () => {};
+    const hillsideGate = new Promise<Response>((resolve) => {
+      releaseHillside = resolve;
+    });
+    let releaseHamirpur: (response: Response) => void = () => {};
+    const hamirpurGate = new Promise<Response>((resolve) => {
+      releaseHamirpur = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      if (!String(input).includes("/api/trace")) return realFetch(input, init);
+      const body = JSON.parse(String((init as RequestInit).body)) as { latitude: number };
+      if (Math.abs(body.latitude - HILLSIDE.latitude) < 1e-9) return hillsideGate;
+      return hamirpurGate;
+    });
+
+    clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    clickMap(mapRef, HAMIRPUR.latitude, HAMIRPUR.longitude);
+    expect(await screen.findByTestId("route-pending")).toHaveTextContent("Tracing this route…");
+    expect(screen.queryByTestId("path-length")).not.toBeInTheDocument();
+
+    releaseHamirpur(jsonResponse(hamirpur));
+    await waitFor(() => {
+      expect(screen.getByTestId("path-start")).toHaveAttribute(
+        "data-latitude",
+        String(hamirpur.vertices[0].latitude),
+      );
+    });
+    expect(screen.queryByTestId("route-pending")).not.toBeInTheDocument();
+    expect(screen.getByTestId("path-length")).toHaveAttribute("data-metres", String(hamirpur.path_length_m));
+
+    releaseHillside(jsonResponse(hillside));
+    await waitFor(() => {
+      expect(screen.getByTestId("path-start")).toHaveAttribute(
+        "data-latitude",
+        String(hamirpur.vertices[0].latitude),
+      );
+    });
+    expect(screen.queryByTestId("route-pending")).not.toBeInTheDocument();
+    expect(screen.getByTestId("path-length")).toHaveAttribute("data-metres", String(hamirpur.path_length_m));
+
+    let releaseNext: (response: Response) => void = () => {};
+    const nextGate = new Promise<Response>((resolve) => {
+      releaseNext = resolve;
+    });
+    fetchSpy.mockImplementation((input, init) => {
+      if (!String(input).includes("/api/trace")) return realFetch(input, init);
+      return nextGate;
+    });
+    clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    expect(await screen.findByTestId("route-pending")).toBeInTheDocument();
+    expect(screen.getByText("These results are for the last checked point.")).toBeInTheDocument();
+    expect(screen.getByTestId("path-length")).toHaveAttribute("data-metres", String(hamirpur.path_length_m));
+    releaseNext(jsonResponse(hillside));
+    await waitFor(() => {
+      expect(screen.getByTestId("path-length")).toHaveAttribute("data-metres", String(hillside.path_length_m));
+    });
+    expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
+    fetchSpy.mockRestore();
+  });
+
+  it("opens a facility from its map marker without starting another trace", async () => {
+    const mapRef = await renderMap();
+    clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    await screen.findByTestId("path-length");
+    const pathLatitude = screen.getByTestId("path-start").getAttribute("data-latitude");
+    const map = mapRef.current;
+    if (!map) throw new Error("map was not ready");
+
+    const realFetch = globalThis.fetch.bind(globalThis);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => realFetch(input, init));
+    let opened = false;
+    map.eachLayer((layer) => {
+      if (opened) return;
+      const html = (layer as { options?: { icon?: { options?: { html?: string } } } }).options?.icon?.options?.html ?? "";
+      if (!html.includes('data-connected="true"') || !html.includes("data-amenity=")) return;
+      (layer as { fire: (name: string, data: object) => void }).fire("click", {
+        originalEvent: { stopPropagation() {} },
+      });
+      opened = true;
+    });
+    expect(opened).toBe(true);
+    expect(await screen.findByTestId("facility-detail")).toBeInTheDocument();
+    expect(screen.getByTestId("path-start")).toHaveAttribute("data-latitude", pathLatitude);
+    expect(fetchSpy.mock.calls.some((call) => String(call[0]).includes("/api/trace"))).toBe(false);
+
+    expect(fireLayer(map, "Meeting cell on the selected drainage path")).toBe(true);
+    expect(screen.getByTestId("path-start")).toHaveAttribute("data-latitude", pathLatitude);
+    expect(fetchSpy.mock.calls.some((call) => String(call[0]).includes("/api/trace"))).toBe(false);
+    fetchSpy.mockRestore();
   });
 });

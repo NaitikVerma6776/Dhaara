@@ -25,70 +25,65 @@ export function TracePanel({ trace, selectedLatitude, selectedLongitude }: Props
 
   return (
     <section className="result" aria-live="polite">
-      <h2>This route</h2>
       <div className="stat-grid">
         <article className="stat-card">
           <p className="stat-label">Drainage distance</p>
           <p className="stat-value" data-testid="path-length" data-metres={trace.path_length_m}>
             {distance}
           </p>
-          <p className="stat-hint">Along the downhill route, not a straight line. {formatLength(trace.path_length_m)}.</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Total elevation drop</p>
+          <p className="stat-label">Elevation drop</p>
           <p className="stat-value">{drop >= 0 ? `${drop.toFixed(1)} m` : `${Math.abs(drop).toFixed(1)} m higher at the end`}</p>
-          <p className="stat-hint">
-            From{" "}
-            <span data-testid="start-elevation" data-metres={trace.start_elevation_m}>
-              {formatElevation(trace.start_elevation_m)}
-            </span>{" "}
-            to{" "}
-            <span data-testid="end-elevation" data-metres={trace.end_elevation_m}>
-              {formatElevation(trace.end_elevation_m)}
-            </span>
-            . The chart can still rise where the model ground was changed.
-          </p>
         </article>
         <article className="stat-card">
           <p className="stat-label">Connected places</p>
           <p className="stat-value">{trace.connected_facilities.length}</p>
-          <p className="stat-hint">Mapped places whose own downhill route joins this one. Being nearby is not enough.</p>
         </article>
       </div>
-      <p className="clicked-place">
-        Place you clicked{" "}
-        <span data-testid="selected-latitude" data-value={selectedLatitude}>
-          {formatLatitude(selectedLatitude)}
-        </span>
-        ,{" "}
-        <span data-testid="selected-longitude" data-value={selectedLongitude}>
-          {formatLongitude(selectedLongitude)}
-        </span>
+      <p className="sr-only">
+        Checked point {formatLatitude(selectedLatitude)}, {formatLongitude(selectedLongitude)}
       </p>
-      <p className="path-note">
-        The model raised the ground on <span data-testid="modified-count">{trace.modified_cell_count.toLocaleString("en-US")}</span>{" "}
-        cells along this route.
-      </p>
-      <p className="path-note" data-testid="modified-note">
-        {MODIFIED_CELL_NOTE}
-      </p>
-      <p className="boundary-line">
-        <span>Reached study boundary</span>
-        <span data-testid="reached-outlet">{trace.reached_outlet ? "Yes" : "No"}</span>
-      </p>
-      <p className="path-note" data-testid="outlet-note">
-        {OUTLET_EXPLANATION}
-      </p>
-      <p className="path-ends" data-testid="vertex-count" data-count={trace.cell_count}>
-        <span data-testid="path-start" data-latitude={start.latitude} data-longitude={start.longitude}>
-          Start {formatLatitude(start.latitude)}, {formatLongitude(start.longitude)}
-        </span>
-        <span data-testid="path-end" data-latitude={end.latitude} data-longitude={end.longitude}>
-          End {formatLatitude(end.latitude)}, {formatLongitude(end.longitude)}
-        </span>
-      </p>
-      {trace.note ? <p className="path-note">{trace.note}</p> : null}
-      <p className="path-note">{trace.channel_note}</p>
+      <details className="extra">
+        <summary>Model notes</summary>
+        <p className="path-note">
+          From{" "}
+          <span data-testid="start-elevation" data-metres={trace.start_elevation_m}>
+            {formatElevation(trace.start_elevation_m)}
+          </span>{" "}
+          to{" "}
+          <span data-testid="end-elevation" data-metres={trace.end_elevation_m}>
+            {formatElevation(trace.end_elevation_m)}
+          </span>
+          . Distance is measured along the downhill route, {formatLength(trace.path_length_m)}.
+        </p>
+        <p className="path-note">
+          The model raised the ground on <span data-testid="modified-count">{trace.modified_cell_count.toLocaleString("en-US")}</span>{" "}
+          cells along this route.
+        </p>
+        <p className="path-note" data-testid="modified-note">
+          {MODIFIED_CELL_NOTE}
+        </p>
+        <p className="boundary-line">
+          <span>Reached study boundary</span>
+          <span data-testid="reached-outlet">{trace.reached_outlet ? "Yes" : "No"}</span>
+        </p>
+        <p className="path-note" data-testid="outlet-note">
+          {OUTLET_EXPLANATION}
+        </p>
+        <p className="path-ends" data-testid="vertex-count" data-count={trace.cell_count}>
+          <span data-testid="path-start" data-latitude={start.latitude} data-longitude={start.longitude}>
+            Start {formatLatitude(start.latitude)}, {formatLongitude(start.longitude)}
+          </span>
+          <span data-testid="path-end" data-latitude={end.latitude} data-longitude={end.longitude}>
+            End {formatLatitude(end.latitude)}, {formatLongitude(end.longitude)}
+          </span>
+        </p>
+        {trace.note ? <p className="path-note">{trace.note}</p> : null}
+        <p className="path-note">{trace.channel_note}</p>
+      </details>
+      <details className="extra waterway">
+        <summary>Waterway connection</summary>
       {trace.waterway_join ? (
         <article className="waterway-detail" data-testid="waterway-detail">
           <h3>Joins mapped waterway</h3>
@@ -136,7 +131,11 @@ export function TracePanel({ trace, selectedLatitude, selectedLongitude }: Props
           {NO_WATERWAY_JOIN}
         </p>
       )}
-      <ElevationProfile vertices={trace.vertices} />
+      </details>
+      <details className="extra">
+        <summary>Elevation profile</summary>
+        <ElevationProfile vertices={trace.vertices} />
+      </details>
     </section>
   );
 }
