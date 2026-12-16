@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { latLng, type Map as LeafletMap } from "leaflet";
 import { createRef, type RefObject } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,19 +14,22 @@ afterEach(() => {
   cleanup();
 });
 
+async function openMap() {
+  expect(await screen.findByTestId("welcome-screen")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Explore Dhaara" }));
+}
+
 async function renderMap(): Promise<RefObject<LeafletMap | null>> {
   const mapRef = createRef<LeafletMap>();
   render(<App mapRef={mapRef} />);
-  expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
-  expect(await screen.findByTestId("facility-notice")).toHaveTextContent("not independently verified");
-  expect(screen.getByTestId("product-intro")).toHaveTextContent(
-    "See where rainwater flows across the hills",
-  );
-  expect(screen.getByTestId("product-intro")).toHaveTextContent("schools, hospitals and other places");
+  await openMap();
+  expect(await screen.findByRole("heading", { name: "Dhaara धारा" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "About Dhaara" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "About" })).toBeInTheDocument();
+  expect(document.body).not.toHaveTextContent("Downstream");
   expect(screen.getByTestId("map-prompt")).toHaveTextContent(
     "Tap inside the dashed boundary to see the drainage route.",
   );
-  expect(screen.getByText(/It is not a flood forecast, hazard warning, or safety assessment/)).toBeInTheDocument();
   expect(await screen.findByTestId("connection-status")).toHaveTextContent("has not yet been determined");
   expect(screen.getByText("See where the water goes.")).toBeInTheDocument();
   expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
@@ -66,6 +69,16 @@ function clickMap(mapRef: RefObject<LeafletMap | null>, latitude: number, longit
 }
 
 describe("map selection against the drainage API", () => {
+  it("introduces Dhaara before opening the map", async () => {
+    render(<App />);
+    expect(await screen.findByTestId("welcome-screen")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Discover the journey of water." })).toBeInTheDocument();
+    expect(screen.getByText("See where the water goes.")).toBeInTheDocument();
+    expect(screen.getByText(/drainage-screening tool, not a flood prediction or warning system/)).toBeInTheDocument();
+    expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("map-prompt")).not.toBeInTheDocument();
+  });
+
   it("sends the clicked coordinate to the trace endpoint and shows the returned path", async () => {
     const mapRef = await renderMap();
     const expected = await fetchTrace(HILLSIDE.latitude, HILLSIDE.longitude);
@@ -265,13 +278,16 @@ describe("map selection against the drainage API", () => {
     });
 
     render(<App />);
+    expect(screen.getByTestId("welcome-screen")).toBeInTheDocument();
+    expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
+    await openMap();
     expect(screen.getByTestId("boot-screen")).toHaveTextContent("Preparing the drainage map…");
     expect(screen.getByTestId("boot-screen")).toHaveTextContent("See where the water goes.");
-    expect(screen.queryByRole("heading", { name: "Downstream" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Dhaara धारा" })).not.toBeInTheDocument();
 
     const study = await realFetch(`${API_BASE}/api/study`);
     releaseStudy(study);
-    expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Dhaara धारा" })).toBeInTheDocument();
     expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
     fetchSpy.mockRestore();
   });
@@ -291,10 +307,12 @@ describe("map selection against the drainage API", () => {
     });
 
     render(<App />);
+    expect(screen.getByTestId("welcome-screen")).toBeInTheDocument();
+    await openMap();
     expect(await screen.findByTestId("boot-error")).toHaveTextContent("The drainage grid is not available.");
     expect(screen.getByTestId("boot-screen")).toBeInTheDocument();
     expect(screen.queryByText("Preparing the drainage map…")).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Downstream" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Dhaara धारा" })).not.toBeInTheDocument();
     fetchSpy.mockRestore();
   });
 
@@ -361,6 +379,21 @@ describe("map selection against the drainage API", () => {
     });
     expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
     fetchSpy.mockRestore();
+  });
+
+  it("returns to the welcome page without dropping the traced route", async () => {
+    const mapRef = await renderMap();
+    clickMap(mapRef, HILLSIDE.latitude, HILLSIDE.longitude);
+    const path = await screen.findByTestId("path-length");
+    const metres = path.getAttribute("data-metres");
+
+    fireEvent.click(screen.getByRole("button", { name: "About" }));
+    expect(await screen.findByTestId("welcome-screen")).toBeInTheDocument();
+    expect(screen.queryByTestId("path-length")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Explore Dhaara" }));
+    expect(await screen.findByTestId("path-length")).toHaveAttribute("data-metres", metres);
+    expect(mapRef.current).not.toBeNull();
   });
 
   it("opens a facility from its map marker without starting another trace", async () => {

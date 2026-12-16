@@ -12,23 +12,23 @@ import {
 } from "./api";
 import { colorizeFilledMask } from "./map/mask";
 import { StudyMap } from "./map/StudyMap";
-import { FacilityPanel, FACILITY_NOTICE } from "./panel/FacilityPanel";
+import { FacilityPanel } from "./panel/FacilityPanel";
 import { Legend } from "./panel/Legend";
-import { Limitations } from "./panel/Limitations";
 import { TracePanel } from "./panel/TracePanel";
 import type { FacilityCollection, Study, TraceResponse } from "./types";
 import "leaflet/dist/leaflet.css";
 
-const NOTICE =
-  "Downstream visualizes drainage connectivity using a 30 m elevation model. It is not a flood forecast, hazard warning, or safety assessment.";
-
-const INTRO =
-  "See where rainwater flows across the hills. Select a location on the map to see its downhill drainage path and discover which nearby schools, hospitals and other places share that route.";
-
-const ABOUT_NOTE =
-  "Uses 30 m elevation data and mapped locations. Results are for drainage screening, not flood prediction.";
-
 const TAGLINE = "See where the water goes.";
+
+const WELCOME_TITLE = "Discover the journey of water.";
+
+const WELCOME_COPY =
+  "Dhaara helps you understand how rainwater naturally flows across hills. Select a location to explore its downhill drainage path and discover which nearby schools, hospitals and other places share that drainage route.";
+
+const WELCOME_NOTE =
+  "Built using 30 m elevation data and mapped locations. Dhaara is a drainage-screening tool, not a flood prediction or warning system.";
+
+type Screen = "welcome" | "map";
 
 function prefersStackedLayout(): boolean {
   if (typeof window.matchMedia === "function") return window.matchMedia("(max-width: 900px)").matches;
@@ -41,14 +41,15 @@ type Props = {
   mapRef?: { current: LeafletMap | null };
 };
 
-function BootScreen({ error }: { error: string | null }) {
+function BootScreen({ error, onAbout }: { error: string | null; onAbout: () => void }) {
   return (
     <div className="boot" role="status" data-testid="boot-screen">
       <div className="boot-card">
         <p className="boot-name">
-          <span aria-hidden="true">🌍</span>
           <span aria-hidden="true">🌿</span>
-          Downstream
+          <span className="logo-word">Dhaara</span>
+          {" "}
+          <span className="logo-hindi" lang="hi">धारा</span>
         </p>
         <p className="boot-tagline">{TAGLINE}</p>
         {error ? (
@@ -59,8 +60,42 @@ function BootScreen({ error }: { error: string | null }) {
             <p className="boot-status">Preparing the drainage map…</p>
           </>
         )}
+        <button type="button" className="text-about" onClick={onAbout}>About</button>
       </div>
     </div>
+  );
+}
+
+function WelcomeScreen({ onExplore }: { onExplore: () => void }) {
+  return (
+    <section className="welcome" data-testid="welcome-screen" aria-labelledby="welcome-title">
+      <div className="welcome-scene" aria-hidden="true">
+        <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">
+          <path fill="#d5e3d2" d="M0 248 C 180 168, 280 196, 460 124 C 640 52, 760 150, 940 96 C 1100 48, 1240 128, 1440 92 L 1440 420 L 0 420 Z" />
+          <path fill="#c5ddf0" d="M0 252 C 220 168, 360 210, 560 138 C 760 66, 920 158, 1140 108 C 1280 74, 1360 138, 1440 116 L 1440 420 L 0 420 Z" />
+          <ellipse cx="520" cy="236" rx="250" ry="22" fill="#f7f8f2" opacity="0.72" />
+          <path fill="#a8c3a0" d="M0 300 C 160 214, 300 268, 500 196 C 700 124, 860 214, 1080 168 C 1240 136, 1340 196, 1440 176 L 1440 420 L 0 420 Z" />
+          <ellipse cx="980" cy="248" rx="220" ry="18" fill="#f7f8f2" opacity="0.55" />
+          <path fill="#245c43" d="M0 348 C 200 286, 340 328, 560 268 C 780 208, 960 292, 1160 248 C 1300 220, 1380 268, 1440 252 L 1440 420 L 0 420 Z" />
+        </svg>
+      </div>
+      <div className="welcome-card">
+        <p className="welcome-brand">
+          <span className="logo-word">Dhaara</span>
+          {" "}
+          <span className="logo-hindi" lang="hi">धारा</span>
+          <span className="logo-leaf" aria-hidden="true">🌿</span>
+        </p>
+        <p className="tagline">{TAGLINE}</p>
+        <h1 id="welcome-title">{WELCOME_TITLE}</h1>
+        <p className="welcome-copy">{WELCOME_COPY}</p>
+        <p className="welcome-note">{WELCOME_NOTE}</p>
+        <button type="button" className="welcome-enter" onClick={onExplore}>
+          Explore Dhaara
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -81,7 +116,33 @@ export function App({ mapRef }: Props) {
   const [facilityError, setFacilityError] = useState<string | null>(null);
   const [inspectedKey, setInspectedKey] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(prefersStackedLayout);
+  const [view, setView] = useState<Screen>("welcome");
   const requestId = useRef(0);
+
+  useEffect(() => {
+    window.history.replaceState({ dhaara: "welcome" }, "");
+    const onPop = (event: PopStateEvent) => {
+      setView(event.state?.dhaara === "map" ? "map" : "welcome");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  function showMap() {
+    if (window.history.state?.dhaara !== "welcome") {
+      window.history.replaceState({ dhaara: "welcome" }, "");
+    }
+    window.history.pushState({ dhaara: "map" }, "");
+    setView("map");
+  }
+
+  function showWelcome() {
+    if (window.history.state?.dhaara === "map") {
+      window.history.back();
+      return;
+    }
+    setView("welcome");
+  }
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -171,10 +232,18 @@ export function App({ mapRef }: Props) {
       : { right: 380, bottom: 24 }
     : { right: 24, bottom: pick ? 140 : 24 };
 
+  if (view === "welcome") {
+    return (
+      <div className="app">
+        <WelcomeScreen onExplore={showMap} />
+      </div>
+    );
+  }
+
   if (!study) {
     return (
       <div className="app">
-        <BootScreen error={studyError} />
+        <BootScreen error={studyError} onAbout={showWelcome} />
       </div>
     );
   }
@@ -204,11 +273,13 @@ export function App({ mapRef }: Props) {
         />
       </div>
       <div className="hud">
+        <button type="button" className="map-about" onClick={showWelcome}>About</button>
         <div className="logo">
           <h1>
-            <span className="logo-globe" aria-hidden="true">🌍</span>
             <span className="logo-leaf" aria-hidden="true">🌿</span>
-            Downstream
+            <span className="logo-word">Dhaara</span>
+            {" "}
+            <span className="logo-hindi" lang="hi">धारा</span>
           </h1>
           <p className="tagline">{TAGLINE}</p>
         </div>
@@ -221,22 +292,6 @@ export function App({ mapRef }: Props) {
             onToggleMask={toggleMask}
           />
           {maskError ? <p className="result-message">{maskError}</p> : null}
-        </div>
-        <div className="hud-tools">
-          <aside className="about-card" aria-label="About Downstream">
-            <h2 className="about-title">
-              About Downstream
-              <span className="logo-leaf" aria-hidden="true">🌿</span>
-            </h2>
-            <p className="intro" data-testid="product-intro">{INTRO}</p>
-            <p className="about-note">{ABOUT_NOTE}</p>
-            <p className="facility-notice" role="note" data-testid="facility-notice">{FACILITY_NOTICE}</p>
-            <details className="about-sources">
-              <summary>Data and limits</summary>
-              <p className="notice" role="note">{NOTICE}</p>
-              <Limitations statements={study.statements} citation={study.citation} />
-            </details>
-          </aside>
         </div>
         <p className="map-prompt" data-testid="map-prompt">
           {trace
