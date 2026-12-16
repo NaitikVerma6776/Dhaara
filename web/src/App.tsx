@@ -23,7 +23,10 @@ const NOTICE =
   "Downstream visualizes drainage connectivity using a 30 m elevation model. It is not a flood forecast, hazard warning, or safety assessment.";
 
 const INTRO =
-  "Select a location on the map to see which direction water naturally drains across the hillside, and which nearby schools, hospitals and other places share that route.";
+  "See where rainwater flows across the hills. Select a location on the map to see its downhill drainage path and discover which nearby schools, hospitals and other places share that route.";
+
+const ABOUT_NOTE =
+  "Uses 30 m elevation data and mapped locations. Results are for drainage screening, not flood prediction.";
 
 const TAGLINE = "See where the water goes.";
 
@@ -43,6 +46,7 @@ function BootScreen({ error }: { error: string | null }) {
     <div className="boot" role="status" data-testid="boot-screen">
       <div className="boot-card">
         <p className="boot-name">
+          <span aria-hidden="true">🌍</span>
           <span aria-hidden="true">🌿</span>
           Downstream
         </p>
@@ -202,6 +206,7 @@ export function App({ mapRef }: Props) {
       <div className="hud">
         <div className="logo">
           <h1>
+            <span className="logo-globe" aria-hidden="true">🌍</span>
             <span className="logo-leaf" aria-hidden="true">🌿</span>
             Downstream
           </h1>
@@ -218,13 +223,20 @@ export function App({ mapRef }: Props) {
           {maskError ? <p className="result-message">{maskError}</p> : null}
         </div>
         <div className="hud-tools">
-          <details className="about">
-            <summary>About</summary>
+          <aside className="about-card" aria-label="About Downstream">
+            <h2 className="about-title">
+              About Downstream
+              <span className="logo-leaf" aria-hidden="true">🌿</span>
+            </h2>
             <p className="intro" data-testid="product-intro">{INTRO}</p>
-            <p className="notice" role="note">{NOTICE}</p>
+            <p className="about-note">{ABOUT_NOTE}</p>
             <p className="facility-notice" role="note" data-testid="facility-notice">{FACILITY_NOTICE}</p>
-            <Limitations statements={study.statements} citation={study.citation} />
-          </details>
+            <details className="about-sources">
+              <summary>Data and limits</summary>
+              <p className="notice" role="note">{NOTICE}</p>
+              <Limitations statements={study.statements} citation={study.citation} />
+            </details>
+          </aside>
         </div>
         <p className="map-prompt" data-testid="map-prompt">
           {trace

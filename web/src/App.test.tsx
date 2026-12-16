@@ -20,7 +20,7 @@ async function renderMap(): Promise<RefObject<LeafletMap | null>> {
   expect(await screen.findByRole("heading", { name: "Downstream" })).toBeInTheDocument();
   expect(await screen.findByTestId("facility-notice")).toHaveTextContent("not independently verified");
   expect(screen.getByTestId("product-intro")).toHaveTextContent(
-    "which direction water naturally drains across the hillside",
+    "See where rainwater flows across the hills",
   );
   expect(screen.getByTestId("product-intro")).toHaveTextContent("schools, hospitals and other places");
   expect(screen.getByTestId("map-prompt")).toHaveTextContent(

@@ -764,9 +764,22 @@ h2 {
   letter-spacing: -0.02em;
 }
 
+.logo-globe,
 .logo-leaf {
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: #e7f0e4;
+  font-size: 0.82rem;
   line-height: 1;
+  flex: none;
+}
+
+.logo-globe {
+  background: #dfece4;
 }
 
 .tagline {
@@ -778,11 +791,11 @@ h2 {
 
 .hud-tools {
   position: absolute;
-  top: 0.7rem;
-  right: 0.7rem;
-  width: min(16rem, calc(100% - 8rem));
-  display: grid;
-  gap: 0.4rem;
+  top: 5.5rem;
+  left: 0.7rem;
+  width: min(20rem, calc(100% - 26rem));
+  max-height: calc(100% - 22rem);
+  overflow: auto;
 }
 
 .hud-key {
@@ -790,20 +803,70 @@ h2 {
   left: 0.7rem;
   bottom: 0.7rem;
   width: min(16.5rem, calc(100% - 26rem));
-  max-height: calc(100% - 6.5rem);
+  max-height: min(36vh, calc(100% - 22rem));
   overflow: auto;
   display: grid;
   gap: 0.4rem;
 }
 
 .hud-key .legend,
-.about {
-  padding: 0.45rem 0.6rem;
+.about-card {
+  padding: 0.55rem 0.7rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 8px 20px rgba(36, 92, 67, 0.08);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+}
+
+.about-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.35rem;
+  color: var(--forest);
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.about-card .intro,
+.about-note,
+.about-card .facility-notice {
+  margin: 0.35rem 0 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.about-note,
+.about-card .facility-notice {
+  color: var(--muted);
+}
+
+.about-sources {
+  margin-top: 0.45rem;
+}
+
+.about-sources summary {
+  color: var(--forest);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.about-card .sources {
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.75rem;
+}
+
+.about-card .sources h2 {
+  margin: 0.2rem 0 0.3rem;
+  font-size: 0.85rem;
 }
 
 .map-prompt {
@@ -930,7 +993,7 @@ h2 {
 }
 
 .extra summary,
-.about summary,
+.about-sources summary,
 .map-key summary {
   font-weight: 650;
   cursor: pointer;
@@ -1025,7 +1088,7 @@ h2 {
 
   .logo {
     left: 3.15rem;
-    max-width: calc(100% - 15.6rem);
+    max-width: calc(100% - 4.2rem);
     padding: 0.35rem 0.55rem 0.4rem;
   }
 
@@ -1051,7 +1114,37 @@ h2 {
   }
 
   .hud-tools {
-    width: min(11.4rem, calc(100% - 12.2rem));
+    top: 4.7rem;
+    right: 0.55rem;
+    left: 0.55rem;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .about-card {
+    padding: 0.35rem 0.55rem 0.35rem;
+  }
+
+  .about-title {
+    margin-bottom: 0.12rem;
+    font-size: 0.86rem;
+  }
+
+  .about-card .intro,
+  .about-note,
+  .about-card .facility-notice {
+    margin-top: 0.16rem;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .about-card .facility-notice {
+    padding: 0.22rem 0.4rem;
+  }
+
+  .about-sources {
+    margin-top: 0.12rem;
   }
 
   .hud-key {
@@ -1062,25 +1155,25 @@ h2 {
   }
 
   .has-dock .hud-key {
-    bottom: 9.4rem;
+    bottom: 7.6rem;
   }
 
   .sheet-open .hud-key {
-    bottom: calc(46vh + 0.7rem);
-    max-height: 20vh;
+    bottom: calc(38vh + 4.9rem);
+    max-height: 16vh;
   }
 
   .hud-key .legend,
-  .about,
+  .about-card,
   .mask-toggle,
   .map-key summary,
-  .about summary {
+  .about-sources summary {
     overflow-wrap: anywhere;
   }
 
   .mask-toggle,
   .map-key summary,
-  .about summary,
+  .about-sources summary,
   .extra summary {
     min-height: 44px;
   }
