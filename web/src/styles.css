@@ -764,6 +764,7 @@ h2 {
   letter-spacing: -0.02em;
 }
 
+.logo-globe,
 .logo-leaf {
   display: inline-flex;
   align-items: center;
@@ -771,10 +772,17 @@ h2 {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 999px;
-  background: #e7f0e4;
   font-size: 0.82rem;
   line-height: 1;
   flex: none;
+}
+
+.logo-globe {
+  background: #e5f0f8;
+}
+
+.logo-leaf {
+  background: #e7f0e4;
 }
 
 .logo-hindi {

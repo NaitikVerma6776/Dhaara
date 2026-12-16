@@ -23,10 +23,10 @@ const TAGLINE = "See where the water goes.";
 const WELCOME_TITLE = "Discover the journey of water.";
 
 const WELCOME_COPY =
-  "Dhaara helps you understand how rainwater naturally flows across hills. Select a location to explore its downhill drainage path and discover which nearby schools, hospitals and other places share that drainage route.";
+  "Dhaara helps you understand how rainwater flows downhill across hills. Select a location to see its drainage path, and which mapped schools, hospitals and other places drain along that same path.";
 
 const WELCOME_NOTE =
-  "Built using 30 m elevation data and mapped locations. Dhaara is a drainage-screening tool, not a flood prediction or warning system.";
+  "Built using 30 m elevation data and mapped locations. Dhaara is a drainage-screening tool, not a flood prediction or warning system. It does not say whether a place is safe.";
 
 type Screen = "welcome" | "map";
 
@@ -41,10 +41,11 @@ function BootScreen({ error, onAbout }: { error: string | null; onAbout: () => v
     <div className="boot" role="status" data-testid="boot-screen">
       <div className="boot-card">
         <p className="boot-name">
-          <span aria-hidden="true">🌿</span>
+          <span className="logo-globe" aria-hidden="true">🌍</span>
           <span className="logo-word">Dhaara</span>
           {" "}
           <span className="logo-hindi" lang="hi">धारा</span>
+          <span className="logo-leaf" aria-hidden="true">🌿</span>
         </p>
         <p className="boot-tagline">{TAGLINE}</p>
         {error ? (
@@ -76,6 +77,7 @@ function WelcomeScreen({ onExplore }: { onExplore: () => void }) {
       </div>
       <div className="welcome-card">
         <p className="welcome-brand">
+          <span className="logo-globe" aria-hidden="true">🌍</span>
           <span className="logo-word">Dhaara</span>
           {" "}
           <span className="logo-hindi" lang="hi">धारा</span>
@@ -269,6 +271,8 @@ export function App({ mapRef }: Props) {
             maskVisible={maskVisible}
             maskBusy={maskBusy}
             hasPath={Boolean(trace)}
+            statements={study.statements}
+            citation={study.citation}
             onToggleMask={toggleMask}
           />
           {maskError ? <p className="result-message">{maskError}</p> : null}

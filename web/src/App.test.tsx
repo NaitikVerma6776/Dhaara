@@ -32,6 +32,8 @@ async function renderMap(): Promise<RefObject<LeafletMap | null>> {
   );
   expect(await screen.findByTestId("connection-status")).toHaveTextContent("has not yet been determined");
   expect(screen.getByText("See where the water goes.")).toBeInTheDocument();
+  expect(screen.getByText(/Copernicus WorldDEM-30/)).toBeInTheDocument();
+  expect(screen.getByText(/not liable for this use and do not endorse the project/)).toBeInTheDocument();
   expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
   await waitFor(() => expect(mapRef.current).not.toBeNull());
   return mapRef;
@@ -73,8 +75,12 @@ describe("map selection against the drainage API", () => {
     render(<App />);
     expect(await screen.findByTestId("welcome-screen")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Discover the journey of water." })).toBeInTheDocument();
+    expect(document.querySelector(".welcome-brand .logo-globe")).toHaveTextContent("🌍");
+    expect(document.querySelector(".welcome-brand .logo-leaf")).toHaveTextContent("🌿");
+    expect(document.querySelector(".welcome-brand .logo-globe")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("See where the water goes.")).toBeInTheDocument();
     expect(screen.getByText(/drainage-screening tool, not a flood prediction or warning system/)).toBeInTheDocument();
+    expect(screen.getByText(/does not say whether a place is safe/)).toBeInTheDocument();
     expect(screen.queryByTestId("boot-screen")).not.toBeInTheDocument();
     expect(screen.queryByTestId("map-prompt")).not.toBeInTheDocument();
   });
@@ -283,6 +289,9 @@ describe("map selection against the drainage API", () => {
     await openMap();
     expect(screen.getByTestId("boot-screen")).toHaveTextContent("Preparing the drainage map…");
     expect(screen.getByTestId("boot-screen")).toHaveTextContent("See where the water goes.");
+    expect(document.querySelector(".boot-name .logo-globe")).toHaveTextContent("🌍");
+    expect(document.querySelector(".boot-name .logo-leaf")).toHaveTextContent("🌿");
+    expect(document.querySelector(".boot-name .logo-globe")).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("heading", { name: "Dhaara धारा" })).not.toBeInTheDocument();
 
     const study = await realFetch(`${API_BASE}/api/study`);

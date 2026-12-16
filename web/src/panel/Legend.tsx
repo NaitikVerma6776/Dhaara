@@ -6,10 +6,12 @@ type Props = {
   maskVisible: boolean;
   maskBusy: boolean;
   hasPath: boolean;
+  statements: string[];
+  citation: string;
   onToggleMask: (visible: boolean) => void;
 };
 
-export function Legend({ cellsRaised, maskVisible, maskBusy, hasPath, onToggleMask }: Props) {
+export function Legend({ cellsRaised, maskVisible, maskBusy, hasPath, statements, citation, onToggleMask }: Props) {
   return (
     <section className="legend" aria-label="Map legend">
       <label className="mask-toggle">
@@ -93,6 +95,11 @@ export function Legend({ cellsRaised, maskVisible, maskBusy, hasPath, onToggleMa
           </li>
           <li className="legend-note">Mapped in OpenStreetMap. Not independently verified.</li>
           <li className="legend-note">{MODIFIED_CELL_NOTE}</li>
+          {statements.map((statement) => (
+            <li key={statement} className="legend-note">{statement}</li>
+          ))}
+          <li className="legend-note">{citation}</li>
+          <li className="legend-note">Copernicus organisations are not liable for this use and do not endorse the project.</li>
         </ul>
       </details>
     </section>
