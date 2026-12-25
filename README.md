@@ -165,8 +165,10 @@ npm run dev
 ### Try a sample location
 
 Select this location on the map:
-
 31.70073° N, 76.52870° E
+You will be able to see a path with dark green colored route which tells the route and direction the water follows within drainage connection
+and rivers . The detailed box contains information of how much distance covered, up to what elevation drop and most importantly the connected places like schools and hospitals.
+
 <img width="1910" height="980" alt="image" src="https://github.com/user-attachments/assets/ab2066a7-d0c9-4534-a949-a0946483143e" />
 
 It is a sample hillside location within the study area.
