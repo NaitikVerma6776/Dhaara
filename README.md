@@ -126,18 +126,6 @@ The saved OpenStreetMap extract was collected on 14 December 2026. Mapped names 
 
 Dhaara is an exploratory drainage-screening tool. It is not a flood forecasting system, landslide prediction system, official warning service, evacuation plan, or safety assessment.
 
-Please keep the following limitations in mind:
-
-- A calculated drainage path does not predict where flooding will occur.
-- The elevation grid has approximately 30-metre resolution and is not a detailed ground survey.
-- Actual water movement depends on rainfall intensity, soil conditions, land cover, drainage infrastructure, and other factors.
-- Some low-lying terrain cells are raised during model conditioning so drainage calculations can continue. These are model adjustments, not observed changes to the real landscape.
-- The dashed study boundary marks the edge of the available model area. Reaching it does not mean the water has reached a real river outlet.
-- A mapped waterway match is not a surveyed point where water enters a river.
-- OpenStreetMap data is incomplete. The absence of a mapped stream does not mean that no stream exists.
-- Facilities are based on available map data and have not been independently verified.
-- A drainage connection does not mean that a facility will flood or is unsafe.
-
 Further validation with local hydrological observations and domain experts is needed before using Dhaara for real-world safety decisions.
 
 ## How to run Dhaara locally
@@ -178,7 +166,8 @@ npm run dev
 
 Select this location on the map:
 
-**31.69819° N, 76.60486° E**
+31.70073° N, 76.52870° E
+<img width="1910" height="980" alt="image" src="https://github.com/user-attachments/assets/ab2066a7-d0c9-4534-a949-a0946483143e" />
 
 It is a sample hillside location within the study area.
 
